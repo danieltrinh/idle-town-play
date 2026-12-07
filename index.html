@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" href="data:," />
+  <title>Idle Town</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="town-canvas" aria-label="Idle Town animated world"></canvas>
+
+    <!-- Top Floating HUD + Moment Toast Stack -->
+    <div class="hud-stack">
+      <header id="top-hud" class="hud-bar">
+        <div class="hud-left">
+          <div class="town-title-wrap">
+            <span id="town-name" class="town-name">Idle Town</span>
+            <span id="town-clock" class="town-clock">Day 1 · 07:45</span>
+            <span id="town-size" class="town-size">5 adults · 4 places</span>
+          </div>
+          <div id="season-weather" class="season-weather">
+            <span id="season-date" class="season-date"></span>
+            <div id="weather-pill" class="weather-pill" title="">
+              <span id="weather-icon" class="weather-icon" aria-hidden="true">☀</span>
+              <span id="weather-label">Clear</span>
+              <span id="weather-temp" class="weather-temp">17°C</span>
+            </div>
+          </div>
+          <button id="event-pill" class="event-pill hidden" title="View active town story"></button>
+        </div>
+
+        <div class="hud-right">
+          <div class="speed-group" role="group" aria-label="Simulation speed">
+            <button class="hud-btn speed-btn" data-speed="0" title="Pause">❚❚</button>
+            <button class="hud-btn speed-btn active" data-speed="1" title="Normal speed (1×)">1×</button>
+            <button class="hud-btn speed-btn" data-speed="2" title="Fast speed (2×)">2×</button>
+            <button class="hud-btn speed-btn" data-speed="4" title="Faster speed (4×)">4×</button>
+            <button class="hud-btn speed-btn" data-speed="8" title="Very fast (8×)">8×</button>
+          </div>
+          <button id="btn-residents" class="hud-btn">People</button>
+          <button id="btn-buildings" class="hud-btn">Buildings</button>
+          <button id="btn-log" class="hud-btn">Stories</button>
+          <button id="btn-labels" class="hud-btn" title="Show building names on map">Labels</button>
+          <button id="btn-autocam" class="hud-btn active" title="Auto-wander camera">Cam</button>
+          <button id="btn-audio" class="hud-btn" title="Toggle ambient audio">Sound</button>
+          <button id="btn-towns" class="hud-btn" title="Switch saved towns or start a new world">Towns</button>
+        </div>
+      </header>
+
+      <!-- Legacy saved town preservation banner (shown only when restoring a prior prebuilt town) -->
+      <div id="legacy-banner" class="legacy-banner hidden" role="status">
+        <span>Your saved town is intact. Start a fresh world anytime — this town stays in Towns.</span>
+        <div class="legacy-banner-actions">
+          <button id="btn-start-growing" class="pill-btn active" type="button">Start New World</button>
+          <button id="btn-dismiss-legacy" class="close-btn" type="button" aria-label="Dismiss notice">✕</button>
+        </div>
+      </div>
+
+      <!-- Storage-full / save failure warning banner -->
+      <div id="storage-banner" class="status-banner warn hidden" role="alert">
+        <span id="storage-banner-text">Browser storage is full — changes could not be saved. Existing saved towns are untouched.</span>
+        <button id="btn-dismiss-storage" class="close-btn" type="button" aria-label="Dismiss storage notice">✕</button>
+      </div>
+
+
+      <!-- Multi-tab concurrency protection banner -->
+      <div id="tab-conflict-banner" class="status-banner conflict hidden" role="alert">
+        <span id="tab-conflict-text">This town was updated in another tab. Autosave paused here so nothing is overwritten.</span>
+        <div class="legacy-banner-actions">
+          <button id="btn-tab-reload" class="pill-btn active" type="button">Reload Latest</button>
+          <button id="btn-tab-switch" class="pill-btn" type="button">Switch Towns</button>
+          <button id="btn-tab-takeover" class="pill-btn" type="button">Resume Here</button>
+          <button id="btn-tab-new" class="pill-btn active hidden" type="button">Start New Town</button>
+        </div>
+      </div>
+
+      <!-- Empty saved towns guidance banner -->
+      <div id="empty-towns-banner" class="status-banner info hidden" role="status">
+        <span id="empty-towns-text">No saved towns remaining. Start a new town when you're ready.</span>
+        <div class="legacy-banner-actions">
+          <button id="btn-empty-start-new" class="pill-btn active" type="button">Start New Town</button>
+        </div>
+      </div>
+
+      <!-- Auto-fading important moment toast -->
+      <button id="moment-toast" class="moment-toast hidden" type="button" aria-live="polite">
+        <span id="moment-icon" class="moment-icon">✨</span>
+        <span id="moment-text" class="moment-text"></span>
+      </button>
+
+      <!-- Off-screen town wayfinding pill -->
+      <button id="btn-wayfind-back" class="wayfind-pill hidden" type="button" title="Center camera on town life"></button>
+    </div>
+
+    <!-- Bottom-left subtle camera / seed chip -->
+    <div id="seed-chip" class="seed-chip">
+      <span id="seed-label">Seed #0</span>
+      <span id="bus-status" class="bus-status">Next bus 08:00</span>
+    </div>
+
+    <!-- Bottom-right Wayfinding Dock & Minimap -->
+    <div id="map-controls" class="map-controls">
+      <div id="minimap-card" class="minimap-card hidden">
+        <div class="minimap-head">
+          <span id="minimap-title">World Map</span>
+          <button id="btn-close-minimap" class="minimap-close" type="button" aria-label="Hide minimap">✕</button>
+        </div>
+        <canvas id="minimap-canvas" class="minimap-canvas" width="156" height="112" aria-label="World minimap"></canvas>
+      </div>
+      <div class="map-btn-row">
+        <button id="btn-center-life" class="map-ctrl-btn" type="button" title="Center on town life">⌖</button>
+        <button id="btn-minimap" class="map-ctrl-btn" type="button" title="Toggle world minimap">Map</button>
+        <button id="btn-zoom-in" class="map-ctrl-btn" type="button" title="Zoom in">+</button>
+        <button id="btn-zoom-out" class="map-ctrl-btn" type="button" title="Zoom out">−</button>
+      </div>
+    </div>
+
+    <!-- Side Panel (Desktop) / Bottom Sheet (iPhone Portrait) -->
+    <aside id="inspector-panel" class="inspector-panel hidden" aria-live="polite">
+      <div class="sheet-handle-row">
+        <button id="btn-sheet-toggle" class="sheet-toggle-btn" title="Expand or minimize panel">▾ Details</button>
+        <div class="sheet-actions">
+          <button id="btn-follow" class="pill-btn hidden">Follow</button>
+          <button id="btn-close-panel" class="close-btn" aria-label="Close panel">✕</button>
+        </div>
+      </div>
+
+      <!-- Persistent live interior canvas stage (shown when inspecting an enterable building) -->
+      <div id="interior-stage" class="interior-stage hidden">
+        <div class="interior-stage-bar">
+          <span id="interior-stage-title">Live Inside</span>
+          <span id="interior-stage-count" class="interior-stage-count">0 here</span>
+        </div>
+        <canvas id="interior-canvas" class="interior-canvas" aria-label="Live building interior"></canvas>
+      </div>
+
+      <div id="panel-body" class="panel-body"></div>
+    </aside>
+
+    <!-- Explicit Delete Town confirmation modal (Cancel is default/safe action) -->
+    <div id="delete-town-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-warning">
+      <div class="modal-dialog">
+        <h2 id="delete-modal-title" class="modal-title">Delete Town?</h2>
+        <div id="delete-modal-meta" class="modal-meta"></div>
+        <p id="delete-modal-warning" class="modal-warning"></p>
+        <p id="delete-modal-note" class="modal-note hidden"></p>
+        <div class="modal-actions">
+          <button id="btn-delete-cancel" class="modal-btn modal-btn-cancel" type="button">Cancel</button>
+          <button id="btn-delete-confirm" class="modal-btn modal-btn-danger" type="button">Delete Town</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./idle-town.js"></script>
+</body>
+</html>
