@@ -9039,6 +9039,7 @@
         duration = p.durationMin || 30;
         opts.indoors = !p.isNature && !!building.enterable;
         opts.meetupId = p.meetupId || null;
+        opts.meetupAttempt = typeof p.meetupAttempt === 'number' ? p.meetupAttempt : 0;
         opts.companionId = p.companionId || null;
         if (!p.isNature && (building.type === 'cafe' || building.type === 'diner' || building.type === 'bakery' || building.type === 'cinema')) {
           opts.purchaseType = building.type;
@@ -11705,6 +11706,8 @@
 
   // --- Bilateral Scheduled Meetups (Observable Plans, Waiting, Shared Time, Rain-Checks & Stood-Up Fallout) ---
 
+  const MEETUP_SHARED_MINUTES = 20;
+
   function meetupTotalMin(m) {
     return (m.day - 1) * 1440 + m.timeMin;
   }
@@ -12136,8 +12139,34 @@
 
   function resolveMeetupRaincheck(sim, m, waiter, absent, excuseText) {
     if (!m || (m.status !== 'scheduled' && m.status !== 'active')) return;
-    m.status = 'raincheck';
     bumpMetric(sim, 'meetupsRainchecked');
+
+    // Keep one bounded second chance at the same venue when both residents have
+    // a legitimate shared window. The existing free-window checks honor shifts,
+    // sleep, construction, venue hours, and outdoor weather.
+    const place = resolveMeetupPlace(sim, m);
+    const a = sim.residentById[m.aId];
+    const b = sim.residentById[m.bId];
+    let retrySlot = null;
+    if (!m.rescheduleCount && place && a && b) {
+      retrySlot = findSharedFreeWindow(sim, a, b, place, m.isNature, { minLead: 60, maxAhead: 240 });
+    }
+    if (retrySlot) {
+      m.rescheduleCount = 1;
+      m.day = retrySlot.day;
+      m.timeMin = retrySlot.timeMin;
+      m.status = 'scheduled';
+      m.aStatus = 'pending';
+      m.bStatus = 'pending';
+      m.startedAtMin = 0;
+      m.sharedMinutes = 0;
+      m.aFinished = false;
+      m.bFinished = false;
+      m.flakedId = null;
+      m.lastWaitBubbleMin = -999;
+    } else {
+      m.status = 'raincheck';
+    }
 
     if (waiter && absent) {
       waiter.needs.mood = clamp(waiter.needs.mood - 3, 0, 100);
@@ -12154,9 +12183,12 @@
         valence: 0
       });
       if (sim.showBubble) {
-        sim.showBubble(waiter, 'Rain check with ' + absent.firstName + ' — ' + excuseText + '.', 'thought', 6);
+        const when = formatMeetupClock(m.timeMin) + (m.day > sim.state.clock.day ? ' tomorrow' : '');
+        sim.showBubble(waiter, retrySlot
+          ? 'Let’s try again at ' + when + '.'
+          : 'Rain check with ' + absent.firstName + ' — ' + excuseText + '.', 'thought', 6);
         if (absent.state !== 'sleeping' && absent.state !== 'riding_bus') {
-          sim.showBubble(absent, 'Hate to miss ' + waiter.firstName + ' — we’ll reschedule.', 'thought', 6);
+          sim.showBubble(absent, retrySlot ? 'I’ll meet you there — second chance!' : 'Hate to miss ' + waiter.firstName + '.', 'thought', 6);
         }
       }
       sim.addChronicle(waiter.firstName + ' and ' + absent.firstName + ' rain-checked their meetup at ' + m.placeName + ' (' + excuseText + ').', 'social');
@@ -12285,7 +12317,9 @@
       const schedMin = meetupTotalMin(m);
 
       // Outdoor weather rain-check when storm or rain hits close to/during an outdoor meetup
-      if (isMeetupOutdoor(sim, m) && (storm || (wet && nowMin >= schedMin - 30))) {
+      const weatherInRange = !m.rescheduleCount || nowMin >= schedMin - 30;
+      if (isMeetupOutdoor(sim, m) && weatherInRange &&
+          (storm || (wet && nowMin >= schedMin - 30))) {
         const wLabel = storm ? 'a sudden storm' : (sim.weather && sim.weather.isSnow() ? 'snowfall' : 'rain');
         resolveMeetupRaincheck(sim, m, a, b, wLabel + ' spoiled outdoor plans');
         continue;
@@ -12362,11 +12396,52 @@
           }
         }
       } else if (m.status === 'active') {
-        // Safety completion if both somehow finished/left without triggering onMeetupComplete
+        const interruptedByPriority = [a, b].some(function (r) {
+          const life = ensure(r);
+          const shiftDue = !!(r.workType && r.shiftStart > 0 && minute >= r.shiftStart - 15 && minute < r.shiftEnd);
+          const urgentHealth = r.needs.health < 54 || !!(life.episode &&
+            (life.episode.serious || life.episode.choice === 'rest' || life.episode.choice === 'clinic'));
+          const repairEmergency = !!(we.powerOut && !we.outageFixed && r.role === 'Mechanic');
+          const buildEmergency = !!(r.role === 'Builder' && minute < 17 * 60 + 30 &&
+            IdleTown.Settlement && IdleTown.Settlement.getActiveConstructionSites &&
+            IdleTown.Settlement.getActiveConstructionSites(sim).length > 0);
+          return shiftDue || urgentHealth || repairEmergency || buildEmergency;
+        });
+        if (interruptedByPriority) {
+          m.status = 'interrupted';
+          sim.addChronicle(a.firstName + ' and ' + b.firstName + ' paused their meetup at ' + m.placeName + ' when a higher-priority need came up.', 'social');
+          [a, b].forEach(function (r) {
+            if (!r.pendingActionOpts || r.pendingActionOpts.meetupId !== m.id) return;
+            r.activityTimer = 0;
+            r.pendingActionOpts = null;
+            if (sim.chooseNextBehavior) sim.chooseNextBehavior(r);
+          });
+          continue;
+        }
+
+        const sharedNow = [a, b].every(function (r) {
+          const opts = r.pendingActionOpts;
+          return r.state === 'activity' && r.currentPlaceId === m.placeId &&
+            opts?.actionId === 'attend_meetup' && opts.meetupId === m.id &&
+            (opts.meetupAttempt || 0) === (m.rescheduleCount || 0);
+        });
+        const closePair = a.indoors === b.indoors && (a.indoors
+          ? a.indoorPos && b.indoorPos && Math.hypot(a.indoorPos.x - b.indoorPos.x, a.indoorPos.y - b.indoorPos.y) <= 1.8
+          : Math.hypot(a.x - b.x, a.y - b.y) <= 2);
+        if (sharedNow && closePair) m.sharedMinutes = (m.sharedMinutes || 0) + dtMin;
+
+        // Safety completion requires real overlapping time at this venue under
+        // this meetup ID. Waiting, arrival, or a timeout cannot earn a bond.
         const aGone = a.currentPlaceId !== m.placeId || a.state !== 'activity';
         const bGone = b.currentPlaceId !== m.placeId || b.state !== 'activity';
         if ((aGone && bGone) || nowMin >= (m.startedAtMin || schedMin) + 55) {
-          onMeetupComplete(sim, a, m.id);
+          if ((m.sharedMinutes || 0) >= MEETUP_SHARED_MINUTES) {
+            m.aFinished = true;
+            m.bFinished = true;
+            onMeetupComplete(sim, null, m.id);
+          } else {
+            m.status = 'interrupted';
+          }
         }
       }
     }
@@ -12447,9 +12522,9 @@
   function getMeetupIntent(sim, res) {
     if (!sim || !res || res.ageGroup === 'youth') return null;
     const m = getActiveMeetupFor(sim, res.id);
-    if (!m) return null;
+    if (!m || m.status !== 'scheduled') return null;
 
-    // Already waiting or actively participating at the meetup venue
+    // Already waiting at the meetup venue
     if (res.pendingActionOpts && res.pendingActionOpts.meetupId === m.id &&
         res.currentPlaceId === m.placeId && res.state === 'activity') {
       return null;
@@ -12467,6 +12542,7 @@
     const leadMin = clamp(Math.round(16 + dist * (res.car ? 0.45 : 0.92)), 22, 58);
 
     if (nowMin < schedMin - leadMin || nowMin > schedMin + 34) return null;
+    if (m.rescheduleCount && isMeetupOutdoor(sim, m) && sim.weather && sim.weather.isWet() && nowMin >= schedMin - 30) return null;
 
     // Respect real-life blockers (illness, severe storm outdoors, venue closed)
     if (hasValidMeetupExcuse(sim, res, m)) return null;
@@ -12490,7 +12566,9 @@
     if (!companion) return null;
 
     const timeStr = formatMeetupClock(m.timeMin);
-    const reasonPrefix = m.isRegular
+    const reasonPrefix = m.rescheduleCount
+      ? 'Making up the rain-checked ' + timeStr + ' ' + m.label.toLowerCase() + ' with ' + companion.firstName
+      : m.isRegular
       ? 'Keeping regular ' + timeStr + ' ' + m.label.toLowerCase() + ' with ' + companion.firstName
       : m.isDate
         ? 'Heading to ' + timeStr + ' ' + m.label.toLowerCase() + ' with ' + companion.firstName
@@ -12500,6 +12578,7 @@
       actionId: 'attend_meetup',
       params: {
         meetupId: m.id,
+        meetupAttempt: m.rescheduleCount || 0,
         placeId: m.placeId,
         isNature: m.isNature,
         natureAction: m.natureAction,
@@ -12553,17 +12632,24 @@
 
   function onMeetupArrival(sim, res, place, meetupId) {
     const m = getMeetupById(sim, meetupId);
-    if (!m || !res || (m.status !== 'scheduled' && m.status !== 'active')) return false;
+    if (!m || !res || m.status !== 'scheduled' || !getMeetupCompanionId(m, res.id)) return false;
 
+    const actionOpts = res.pendingActionOpts || {};
     const nowMin = totalClockMin(sim);
     const schedMin = meetupTotalMin(m);
+    if (actionOpts.actionId !== 'attend_meetup' || actionOpts.meetupId !== m.id ||
+        (actionOpts.meetupAttempt || 0) !== (m.rescheduleCount || 0) ||
+        nowMin < schedMin - 65 || nowMin > schedMin + 38) return false;
+
     const isA = m.aId === res.id;
     const companion = sim.residentById[isA ? m.bId : m.aId];
     if (!companion) return false;
 
     const otherStatus = isA ? m.bStatus : m.aStatus;
     const otherHere = (otherStatus === 'waiting' || otherStatus === 'arrived') &&
-      companion.currentPlaceId === m.placeId && companion.state === 'activity';
+      companion.currentPlaceId === m.placeId && companion.state === 'activity' &&
+      companion.pendingActionOpts && companion.pendingActionOpts.meetupId === m.id &&
+      (companion.pendingActionOpts.meetupAttempt || 0) === (m.rescheduleCount || 0);
 
     if (!otherHere) {
       // First to arrive: wait visibly for companion
@@ -12588,8 +12674,9 @@
     m.lateArrival = nowMin > schedMin + 12;
 
     const sharedDur = 26 + (pickNumber(sim.state.seed, sim.state.clock.day, 'mtp_dur:' + m.id) % 9);
-    const actForA = m.label + ' with ' + (isA ? companion.firstName : res.firstName);
-    const actForB = m.label + ' with ' + (isA ? res.firstName : companion.firstName);
+    const actLabel = m.rescheduleCount ? 'Second-chance ' + m.label.toLowerCase() : m.label;
+    const actForA = actLabel + ' with ' + (isA ? companion.firstName : res.firstName);
+    const actForB = actLabel + ' with ' + (isA ? res.firstName : companion.firstName);
     const aRes = sim.residentById[m.aId];
     const bRes = sim.residentById[m.bId];
     aRes.currentActivity = actForA;
@@ -12607,6 +12694,9 @@
       if (m.lateArrival) {
         sim.showBubble(res, 'Sorry I’m late, ' + companion.firstName + '!', 'speech', 7);
         sim.showBubble(companion, 'Just glad you made it!', 'speech', 8);
+      } else if (m.rescheduleCount) {
+        sim.showBubble(companion, 'Glad we found another time, ' + res.firstName + '!', 'speech', 7);
+        sim.showBubble(res, 'Me too — let’s catch up.', 'speech', 8);
       } else if (m.isDate) {
         sim.showBubble(companion, 'Best part of my day, ' + res.firstName + '.', 'speech', 7);
         sim.showBubble(res, 'Same here — glad we made time.', 'speech', 8);
@@ -12625,9 +12715,41 @@
       }
     }
 
-    if (m.isDate || m.isRegular) {
+    return true;
+  }
+
+  function onMeetupComplete(sim, res, meetupId) {
+    const m = getMeetupById(sim, meetupId);
+    if (!m || m.status !== 'active') return false;
+    const a = sim.residentById[m.aId];
+    const b = sim.residentById[m.bId];
+    if (!a || !b) return false;
+
+    if (res && res.id === m.aId) m.aFinished = true;
+    if (res && res.id === m.bId) m.bFinished = true;
+    if (!m.aFinished || !m.bFinished) return false;
+    if ((m.sharedMinutes || 0) < MEETUP_SHARED_MINUTES) {
+      m.status = 'interrupted';
+      return false;
+    }
+
+    m.status = 'completed';
+    bumpMetric(sim, 'meetupsKept');
+    if (sim.emitRecord) {
+      [a, b].forEach(function (resident, index) {
+        const companion = index === 0 ? b : a;
+        sim.emitRecord('activity_complete', resident.id,
+          resident.firstName + ' shared ' + m.label.toLowerCase() + ' with ' + companion.firstName + ' at ' + m.placeName,
+          { actionId: 'attend_meetup', meetupId: m.id, meetupAttempt: m.rescheduleCount || 0,
+            placeId: m.placeId, placeName: m.placeName, companionId: companion.id,
+            sharedMinutes: Math.round(m.sharedMinutes || 0), paired: true });
+      });
+    }
+
+    const place = resolveMeetupPlace(sim, m);
+    if ((m.isDate || m.isRegular) && place) {
       sim.pushMoment(
-        aRes.firstName + ' & ' + bRes.firstName + ' met up at ' + m.placeName,
+        a.firstName + ' & ' + b.firstName + ' met up at ' + m.placeName,
         m.isDate ? '♥' : '☕',
         'social',
         m.isNature
@@ -12635,20 +12757,6 @@
           : { type: 'building', id: place.id }
       );
     }
-    return true;
-  }
-
-  function onMeetupComplete(sim, res, meetupId) {
-    const m = getMeetupById(sim, meetupId);
-    if (!m || m.status !== 'active') return false;
-    m.status = 'completed';
-    bumpMetric(sim, 'meetupsKept');
-
-    const a = sim.residentById[m.aId];
-    const b = sim.residentById[m.bId];
-    if (!a || !b) return false;
-
-    const place = resolveMeetupPlace(sim, m);
     const rels = ensureRelPair(sim, a, b);
     const prevStatus = rels[0].status;
     const prevAff = rels[0].affinity;
@@ -12676,14 +12784,15 @@
 
     const lateNote = m.lateArrival ? ' (after a late dash)' : '';
     const memTag = m.isNature ? 'nature' : 'social';
-    sim.pushMemory(a, 'Met ' + b.firstName + ' for ' + m.label.toLowerCase() + ' at ' + m.placeName + lateNote + '.', {
+    const reunionNote = m.rescheduleCount ? ' after making up their rain-checked plans' : '';
+    sim.pushMemory(a, (m.rescheduleCount ? 'Reunited with ' : 'Met ') + b.firstName + ' for ' + m.label.toLowerCase() + ' at ' + m.placeName + reunionNote + lateNote + '.', {
       tag: memTag,
       placeId: m.placeId,
       targetId: b.id,
       valence: 3,
       sharedFishing: m.kind === 'fish'
     });
-    sim.pushMemory(b, 'Met ' + a.firstName + ' for ' + m.label.toLowerCase() + ' at ' + m.placeName + lateNote + '.', {
+    sim.pushMemory(b, (m.rescheduleCount ? 'Reunited with ' : 'Met ') + a.firstName + ' for ' + m.label.toLowerCase() + ' at ' + m.placeName + reunionNote + lateNote + '.', {
       tag: memTag,
       placeId: m.placeId,
       targetId: a.id,
@@ -12707,9 +12816,9 @@
         placeId: !m.isNature ? m.placeId : null
       });
       sim.addChronicle(a.firstName + ' and ' + b.firstName + ' have become regulars at ' + m.placeName + '!', 'social');
-    } else if (rels[0].meetupsKept === 1 || m.lateArrival) {
+    } else if (rels[0].meetupsKept === 1 || m.lateArrival || m.rescheduleCount) {
       sim.addChronicle(
-        a.firstName + ' and ' + b.firstName + ' kept their ' + m.label.toLowerCase() + ' at ' + m.placeName + lateNote + '.',
+        a.firstName + ' and ' + b.firstName + (m.rescheduleCount ? ' found their way back to ' : ' kept their ') + m.label.toLowerCase() + ' at ' + m.placeName + reunionNote + lateNote + '.',
         'social'
       );
     }
@@ -15349,6 +15458,7 @@
         isStudyShift: !!opts.isStudyShift,
         reliefClaim: !!opts.reliefClaim,
         meetupId: opts.meetupId || null,
+        meetupAttempt: typeof opts.meetupAttempt === 'number' ? opts.meetupAttempt : 0,
         companionId: opts.companionId || null,
         gardenMode: opts.gardenMode || null,
         plotIdx: opts.plotIdx !== undefined ? opts.plotIdx : null
@@ -16851,7 +16961,8 @@
           }
           if (r.activityTimer <= 0) {
             const finishedNature = r.pendingActionOpts?.actionId;
-            if (finishedNature) {
+            const finishedMeetupId = r.pendingActionOpts && r.pendingActionOpts.meetupId;
+            if (finishedNature && !finishedMeetupId) {
               const finishedPlace = buildingById[r.currentPlaceId] || nature.getSite(r.currentPlaceId);
               emitRecord('activity_complete', r.id, r.currentActivity || finishedNature, {
                 actionId: finishedNature, action: r.currentActivity || finishedNature,
@@ -16868,8 +16979,8 @@
                 IdleTown.Garden.finishActivity(simApi, r, gPlace, r.pendingActionOpts);
               }
             }
-            if (r.pendingActionOpts && r.pendingActionOpts.meetupId && IdleTown.Life && IdleTown.Life.onMeetupComplete) {
-              IdleTown.Life.onMeetupComplete(simApi, r, r.pendingActionOpts.meetupId);
+            if (finishedMeetupId && IdleTown.Life && IdleTown.Life.onMeetupComplete) {
+              IdleTown.Life.onMeetupComplete(simApi, r, finishedMeetupId);
             }
             const dealer = r.pendingActionOpts?.actionId === Cars.ASSEMBLE ? buildingById[r.currentPlaceId] : null;
             const assembled = dealer && Cars.finishAssembly(dealer);
@@ -16930,9 +17041,17 @@
         for (let i = 0; i < residents.length; i++) {
           const a = residents[i];
           if (a.state === 'sleeping' || a.state === 'riding_bus' || a.state === 'driving' || a.state === 'chatting' || a.boatTrip || a.chatCooldown > 0) continue;
+          if (a.pendingActionOpts?.meetupId && IdleTown.Life && IdleTown.Life.getMeetupById) {
+            const aMeetup = IdleTown.Life.getMeetupById(simApi, a.pendingActionOpts.meetupId);
+            if (aMeetup && aMeetup.status === 'active') continue;
+          }
           for (let j = i + 1; j < residents.length; j++) {
             const b = residents[j];
             if (b.state === 'sleeping' || b.state === 'riding_bus' || b.state === 'driving' || b.state === 'chatting' || b.boatTrip || b.chatCooldown > 0) continue;
+            if (b.pendingActionOpts?.meetupId && IdleTown.Life && IdleTown.Life.getMeetupById) {
+              const bMeetup = IdleTown.Life.getMeetupById(simApi, b.pendingActionOpts.meetupId);
+              if (bMeetup && bMeetup.status === 'active') continue;
+            }
             const sameIndoors = a.indoors && b.indoors && a.currentPlaceId && a.currentPlaceId === b.currentPlaceId;
             let bothOutdoorsNear = false;
             if (!a.indoors && !b.indoors) {
@@ -30314,9 +30433,13 @@
             if (activeMeetup.status === 'active') {
               chipTxt = (activeMeetup.isDate ? '♥ ' : '☕ ') + activeMeetup.label + ' w/ ' + comp.firstName + ' · ' + activeMeetup.placeName + ' ›';
             } else if (mySt === 'waiting') {
-              chipTxt = '⏳ Waiting for ' + comp.firstName + ' at ' + activeMeetup.placeName + ' ›';
+              chipTxt = activeMeetup.rescheduleCount
+                ? '⏳ Waiting · second chance with ' + comp.firstName + ' at ' + activeMeetup.placeName + ' ›'
+                : '⏳ Waiting for ' + comp.firstName + ' at ' + activeMeetup.placeName + ' ›';
             } else {
-              chipTxt = '📅 ' + dayPrefix + timeStr + ' · ' + activeMeetup.placeName + ' w/ ' + comp.firstName + ' ›';
+              chipTxt = activeMeetup.rescheduleCount
+                ? '↻ Second chance · ' + dayPrefix + timeStr + ' · ' + activeMeetup.placeName + ' w/ ' + comp.firstName + ' ›'
+                : '📅 ' + dayPrefix + timeStr + ' · ' + activeMeetup.placeName + ' w/ ' + comp.firstName + ' ›';
             }
             lifeChips.push('<button class="life-chip meetup" data-jump-res="' + comp.id + '">' + escapeHtml(chipTxt) + '</button>');
           }
