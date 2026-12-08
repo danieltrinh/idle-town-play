@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <link rel="icon" href="data:,">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="icon" href="data:," />
   <title>Idle Town</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=1cd114e" />
 </head>
 <body>
   <div id="app">
@@ -67,6 +67,10 @@
         <button id="btn-dismiss-storage" class="close-btn" type="button" aria-label="Dismiss storage notice">✕</button>
       </div>
 
+      <div id="history-banner" class="status-banner warn hidden" role="alert">
+        <span id="history-banner-text"></span>
+        <button id="history-banner-clear" class="close-btn" type="button" aria-label="Acknowledge history warning">✕</button>
+      </div>
 
       <!-- Multi-tab concurrency protection banner -->
       <div id="tab-conflict-banner" class="status-banner conflict hidden" role="alert">
@@ -157,6 +161,7 @@
     </div>
   </div>
 
-  <script src="./idle-town.js?v=b325612"></script>
+  <!-- Classic scripts for both file:// and http:// compatibility -->
+  <script src="./idle-town.js?v=1cd114e"></script>
 </body>
 </html>

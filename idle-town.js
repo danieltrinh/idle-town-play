@@ -17801,7 +17801,7 @@
   const TAB_SLOT_KEY = 'idle_town_tab_slot_v1';
   const CHANNEL_NAME = 'idle_town_sync_v1';
 
-  // Strictly read-only legacy keys: never modified or removed
+  // Legacy sources are cleaned only after a successful import and value verification.
   const LEGACY_KEYS = [
     'idle_town_living_v1',
     'idle_town_round4_v1',
@@ -17939,665 +17939,221 @@
     };
   }
 
-  function createStorageController(env) {
-    const opts = env || {};
-    const ls = opts.localStorage !== undefined ? opts.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
-    const ss = opts.sessionStorage !== undefined ? opts.sessionStorage : (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
-    const win = opts.window !== undefined ? opts.window : (typeof window !== 'undefined' ? window : null);
-
-    const tabId = 'tab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-    const localKnownRevision = {};
-    const listeners = [];
+  function createStorageController() {
+    const tabId = 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+    const known = {}, identities = {}, listeners = [];
+    let towns = [], active = null, initialized = false;
     let channel = null;
-
-    if (typeof BroadcastChannel !== 'undefined' && opts.useBroadcastChannel !== false) {
-      try {
-        channel = new BroadcastChannel(CHANNEL_NAME);
-        channel.onmessage = function (ev) {
-          if (!ev || !ev.data || ev.data.senderTabId === tabId) return;
-          notifyListeners(ev.data);
-        };
-        if (win && win.addEventListener) {
-          win.addEventListener('pagehide', function () {
-            if (channel) {
-              try { channel.close(); } catch (e2) {}
-              channel = null;
-            }
-          });
+    try { if (typeof BroadcastChannel !== 'undefined') channel = new BroadcastChannel(CHANNEL_NAME); } catch (_) {}
+    function emit(e) { listeners.forEach(function (f) { f(e); }); }
+    async function incoming(e) { if (!e || e.senderTabId === tabId) return; try { await refresh(); emit(e); } catch (_) { emit({ type: 'warning', message: 'Could not refresh browser storage. Existing data remains intact.' }); } }
+    if (channel) channel.onmessage = function (e) { incoming(e.data); };
+    window.addEventListener('storage', function (e) { if (e.key === 'idle_town_idb_signal' && e.newValue) { try { incoming(JSON.parse(e.newValue)); } catch (_) {} } });
+    function broadcast(e) { e.senderTabId = tabId; try { if (channel) channel.postMessage(e); } catch (_) {} try { localStorage.setItem('idle_town_idb_signal', JSON.stringify(Object.assign({ nonce: Math.random() }, e))); } catch (_) {} }
+    const dbPromise = new Promise(function (resolve, reject) {
+      const req = indexedDB.open('idle_town_history_v1', 4);
+      req.onupgradeneeded = function () {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('towns')) db.createObjectStore('towns', { keyPath: 'slotId' });
+        if (!db.objectStoreNames.contains('townmeta')) db.createObjectStore('townmeta', { keyPath: 'slotId' });
+        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+        if (!db.objectStoreNames.contains('namespaces')) db.createObjectStore('namespaces');
+        if (!db.objectStoreNames.contains('outbox')) db.createObjectStore('outbox', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('events')) {
+          const events = db.createObjectStore('events', { keyPath: 'id' });
+          events.createIndex('town', 'slotId');
+          events.createIndex('townTime', ['slotId', 'queuedAt', 'id']);
+          events.createIndex('resident', ['slotId', 'resident', 'queuedAt', 'id']);
         }
-      } catch (e) {
-        channel = null;
-      }
-    }
-
-    if (win && win.addEventListener) {
-      win.addEventListener('storage', function (ev) {
-        if (!ev) return;
-        if (ev.key === null) {
-          for (const k in localKnownRevision) {
-            if (Object.prototype.hasOwnProperty.call(localKnownRevision, k)) {
-              delete localKnownRevision[k];
-            }
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+      req.onblocked = function () { reject(new Error('Database blocked by another tab')); };
+    });
+    function finished(tx) { return new Promise(function (resolve, reject) { tx.oncomplete = resolve; tx.onabort = function () { reject(tx.error || new Error('Database transaction failed')); }; tx.onerror = function () {}; }); }
+    async function refresh() { const db = await dbPromise; const tx = db.transaction(['townmeta', 'meta']); const all = tx.objectStore('townmeta').getAll(); const a = tx.objectStore('meta').get('active'); await finished(tx); towns = all.result; active = towns.some(function (t) { return t.slotId === a.result; }) ? a.result : (towns[0] && towns[0].slotId) || null; }
+    function raw(k) { return localStorage.getItem(k); }
+    function parse(s) { try { return JSON.parse(s); } catch (_) { return null; } }
+    async function migrateIfNeeded() {
+      let candidates = [], cleanup = [], fallback = null, index = null, alreadyMigrated = false, cleanupWarning = false;
+      // Inspect fallback before attempting IndexedDB; never bypass an existing index.
+      try {
+        const indexRaw = raw(INDEX_KEY), oldIndex = parse(indexRaw);
+        if (indexRaw && oldIndex && oldIndex.schemaVersion === 1 && Array.isArray(oldIndex.towns)) {
+          for (const item of oldIndex.towns) {
+            const wrapper = parse(raw(WORLD_KEY_PREFIX + item.slotId));
+            if (wrapper && isValidSnapshot(wrapper.snapshot)) { fallback = wrapper.snapshot; break; }
           }
-          notifyListeners({ type: 'storage_cleared' });
-          return;
+        } else if (!indexRaw) {
+          for (const key of LEGACY_KEYS) { const snapshot = parse(raw(key)); if (isValidSnapshot(snapshot)) { fallback = snapshot; break; } }
         }
-        if (ev.key === INDEX_KEY) {
-          notifyListeners({ type: 'index_changed', key: ev.key });
-        } else if (ev.key.indexOf(WORLD_KEY_PREFIX) === 0) {
-          const slotId = ev.key.slice(WORLD_KEY_PREFIX.length);
-          const wrapper = readWorldWrapper(slotId);
-          if (ev.newValue === null || !wrapper) {
-            delete localKnownRevision[slotId];
-            notifyListeners({ type: 'world_deleted', slotId });
-          } else {
-            notifyListeners({
-              type: 'world_changed',
-              slotId,
-              saveRevision: wrapper.saveRevision || 0,
-              senderTabId: wrapper.savedByTabId || null
-            });
+      } catch (_) {}
+      try {
+        const db = await dbPromise;
+        const tx = db.transaction(['towns', 'townmeta', 'meta'], 'readwrite'); const meta = tx.objectStore('meta'), store = tx.objectStore('towns'), listing = tx.objectStore('townmeta');
+        const marker = meta.get('migrated');
+        marker.onsuccess = function () {
+          if (marker.result) { alreadyMigrated = true; return; }
+          try {
+            const indexRaw = raw(INDEX_KEY); index = parse(indexRaw);
+            if (indexRaw && (!index || index.schemaVersion !== 1 || !Array.isArray(index.towns))) throw new Error('Saved town list is malformed');
+            if (index) {
+              index.towns.forEach(function (m) { const key = WORLD_KEY_PREFIX + m.slotId, value = raw(key), w = parse(value); if (!w || !isValidSnapshot(w.snapshot)) throw new Error('A listed town could not be read'); candidates.push({ slotId: m.slotId, snapshot: w.snapshot, revision: w.saveRevision || 1, meta: Object.assign(buildMetaFromSnapshot(w.snapshot, m.slotId, w.saveRevision || 1, m.sourceLegacyKey || w.sourceLegacyKey), m) }); cleanup.push([key, value]); });
+              cleanup.push([INDEX_KEY, indexRaw]);
+              const removable = new Set((index.deletedLegacyKeys || []).concat(index.migratedLegacyKeys || []).concat(index.towns.map(function (m) { return m.sourceLegacyKey; })));
+              LEGACY_KEYS.forEach(function (key) { const value = raw(key), source = parse(value); if (!value || !removable.has(key)) return; const matching = candidates.filter(function (c) {
+                if (c.meta.sourceLegacyKey !== key || !isValidSnapshot(source)) return false;
+                if (c.snapshot.townId && source.townId) return c.snapshot.townId === source.townId;
+                const mode = function (x) { return x.townMode || (x.version >= 5 ? 'settlement' : 'legacy'); };
+                return c.snapshot.seed === source.seed && mode(c.snapshot) === mode(source);
+              });
+              if (matching.length === 1) cleanup.push([key, value]); else cleanupWarning = true; });
+            } else {
+              const seen = new Set();
+              LEGACY_KEYS.forEach(function (key) { const value = raw(key), snapshot = parse(value); if (!isValidSnapshot(snapshot)) { if (value) cleanupWarning = true; return; } const id = snapshot.townId || (snapshot.seed + ':' + (snapshot.townMode || (snapshot.version >= 5 ? 'settlement' : 'legacy'))); cleanup.push([key, value]); if (seen.has(id)) return; seen.add(id); const slotId = 'slot_migrated_' + key; candidates.push({ slotId, snapshot, revision: 1, meta: buildMetaFromSnapshot(snapshot, slotId, 1, key) }); });
+            }
+            fallback = fallback || (candidates[0] && candidates[0].snapshot);
+            candidates.forEach(function (c) { c.generation = 'gen_' + Math.random().toString(36).slice(2) + Date.now(); c.savedByTabId = tabId; store.add(c); listing.put(c.meta); });
+            meta.put(true, 'migrated'); meta.put(index && index.activeSlotId || (candidates[0] && candidates[0].slotId) || null, 'active');
+          } catch (e) { tx.abort(); }
+        };
+        await finished(tx); initialized = true;
+        for (const [key, value] of cleanup) { try { if (raw(key) === value) localStorage.removeItem(key); else throw new Error('changed'); } catch (_) { cleanupWarning = true; } }
+        await refresh();
+        return { migrated: !!candidates.length, index: index || ((towns.length || alreadyMigrated) ? { towns: towns } : null), fallbackSnapshot: null, warning: cleanupWarning ? 'A legacy source was changed, malformed, or could not be verified and was retained. Back up browser storage and inspect it before clearing it.' : null, error: null };
+      } catch (e) { return { index: null, fallbackSnapshot: fallback, error: { message: 'Browser storage migration failed or another tab is blocking the upgrade. Close older tabs and reload. Existing data was left untouched; saving is disabled.' } }; }
+    }
+    function getTabSlotId() { try { return sessionStorage.getItem(TAB_SLOT_KEY); } catch (_) { return null; } }
+    function setTabSlotId(s) { try { sessionStorage.setItem(TAB_SLOT_KEY, s); } catch (_) {} }
+    function clearTabSlotId() { try { sessionStorage.removeItem(TAB_SLOT_KEY); } catch (_) {} }
+    async function loadTown(slotId) {
+      const db = await dbPromise;
+      const tx = db.transaction('towns', 'readonly');
+      const req = tx.objectStore('towns').get(slotId);
+      await finished(tx);
+      const town = req.result;
+      if (!town) return null;
+      known[slotId] = town.revision;
+      identities[slotId] = town.generation;
+      setTabSlotId(slotId);
+      active = slotId;
+      // A preference failure must never prevent opening a committed save.
+      try {
+        const pref = db.transaction('meta', 'readwrite');
+        pref.objectStore('meta').put(slotId, 'active');
+        await finished(pref);
+      } catch (_) { emit({ type: 'warning', message: 'The town opened, but its active preference could not be saved.' }); }
+      return { slotId, snapshot: town.snapshot, saveRevision: town.revision };
+    }
+    function failure(e) { return { ok: false, reason: isQuotaError(e) ? 'quota' : 'unavailable', message: isQuotaError(e) ? 'Browser storage is full. Earlier saved data remains intact.' : 'Browser storage failed. Earlier saved data remains intact.' }; }
+    async function saveTown(slotId, sim, options) {
+      try {
+        const snapshot = sim.serialize();
+        const generation = identities[slotId], revisionSeen = known[slotId];
+        const db = await dbPromise;
+        const tx = db.transaction(['towns', 'townmeta'], 'readwrite');
+        const store = tx.objectStore('towns'), req = store.get(slotId);
+        // A later load must not authorize this save.
+        let result, requestError;
+        req.onsuccess = function () {
+          try {
+          const old = req.result;
+          if (!old || generation !== old.generation) {
+            result = { ok: false, reason: 'deleted', message: 'This town was deleted in another tab. Autosave stopped.' };
+            return;
           }
+          if (!(options && options.forceTakeover) && old.revision !== revisionSeen && old.savedByTabId !== tabId) {
+            result = { ok: false, reason: 'conflict', message: 'This town changed in another tab. Reload latest or resume here.' };
+            return;
+          }
+          const revision = old.revision + 1;
+          const meta = buildMetaFromSim(sim, slotId, revision, old.meta.sourceLegacyKey, old.meta.createdAt);
+          store.put(Object.assign({}, old, { snapshot, revision, meta, savedByTabId: tabId }));
+          tx.objectStore('townmeta').put(meta);
+          result = { ok: true, slotId, saveRevision: revision, meta };
+          } catch (error) { requestError = error; tx.abort(); }
+        };
+        try { await finished(tx); } catch (error) { throw requestError || error; }
+        if (result.ok) {
+          if (identities[slotId] === generation) known[slotId] = result.saveRevision;
+          towns = towns.filter(function (item) { return item.slotId !== slotId; }).concat([result.meta]);
+          try { await refresh(); } catch (_) { result.warning = 'Town saved, but the town list could not be refreshed.'; emit({ type: 'warning', message: result.warning }); }
+          broadcast({ type: 'world_changed', slotId, saveRevision: result.saveRevision });
         }
-      });
+        return result;
+      } catch (e) { return failure(e); }
     }
-
-    function notifyListeners(evt) {
-      for (let i = 0; i < listeners.length; i++) {
-        try {
-          listeners[i](evt);
-        } catch (e) {
-          // Never break storage listeners
-        }
-      }
-    }
-
-    function broadcast(payload) {
-      if (!channel) return;
+    async function createAndSaveTown(sim, preferred, options) {
       try {
-        channel.postMessage(Object.assign({ senderTabId: tabId }, payload));
-      } catch (e) {
-        // Ignore closed or unsupported channel
-      }
-    }
-
-    function readRaw(key) {
-      if (!ls) return null;
-      try {
-        return ls.getItem(key);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function readIndex() {
-      const raw = readRaw(INDEX_KEY);
-      if (!raw) return null;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.schemaVersion === 1 && Array.isArray(parsed.towns)) {
-          return parsed;
-        }
-      } catch (e) {
-        // Ignore corrupt index
-      }
-      return null;
-    }
-
-    function writeIndex(indexObj) {
-      if (!ls) throw new Error('localStorage unavailable');
-      ls.setItem(INDEX_KEY, JSON.stringify(indexObj));
-    }
-
-    function readWorldWrapper(slotId) {
-      const raw = readRaw(WORLD_KEY_PREFIX + slotId);
-      if (!raw) return null;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.snapshot && isValidSnapshot(parsed.snapshot)) {
-          return parsed;
-        }
-      } catch (e) {
-        // Ignore corrupt world wrapper
-      }
-      return null;
-    }
-
-    function getTabSlotId() {
-      if (!ss) return null;
-      try {
-        return ss.getItem(TAB_SLOT_KEY) || null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function setTabSlotId(slotId) {
-      if (!ss || !slotId) return;
-      try {
-        ss.setItem(TAB_SLOT_KEY, slotId);
-      } catch (e) {
-        // Ignore sessionStorage restrictions
-      }
-    }
-
-    function clearTabSlotId() {
-      if (!ss) return;
-      try {
-        ss.removeItem(TAB_SLOT_KEY);
-      } catch (e) {
-        // Ignore sessionStorage restrictions
-      }
-    }
-
-    function hasTown(slotId) {
-      if (!slotId) return false;
-      const idx = readIndex();
-      if (!idx || !idx.towns.some(function (t) { return t.slotId === slotId; })) {
-        return false;
-      }
-      return readWorldWrapper(slotId) !== null;
-    }
-
-    function getActiveSlotId() {
-      const idx = readIndex();
-      return idx ? (idx.activeSlotId || (idx.towns[0] ? idx.towns[0].slotId : null)) : null;
-    }
-
-    function listTowns() {
-      const idx = readIndex();
-      if (!idx) return [];
-      return idx.towns.slice().sort(function (a, b) {
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
-    }
-
-    function legacySlotName(key) {
-      if (key === 'idle_town_living_v1') return 'slot_migrated_living';
-      if (key === 'idle_town_round4_v1') return 'slot_migrated_round4';
-      if (key === 'idle_town_round3_v1') return 'slot_migrated_round3';
-      if (key === 'idle_town_round2_v1') return 'slot_migrated_round2';
-      return 'slot_migrated_save';
-    }
-
-    function migrateIfNeeded() {
-      const existingIdx = readIndex();
-      if (existingIdx) {
-        return { migrated: false, index: existingIdx, fallbackSnapshot: null, error: null };
-      }
-
-      if (!ls) {
-        return { migrated: false, index: null, fallbackSnapshot: null, error: null };
-      }
-
-      const found = [];
-      const seenIdentity = new Set();
-      for (let i = 0; i < LEGACY_KEYS.length; i++) {
-        const key = LEGACY_KEYS[i];
-        const raw = readRaw(key);
-        if (!raw) continue;
-        try {
-          const parsed = JSON.parse(raw);
-          if (!isValidSnapshot(parsed)) continue;
-          const ident = parsed.townId
-            ? ('id:' + parsed.townId)
-            : ('seed:' + parsed.seed + ':' + (parsed.townMode || (parsed.version >= 5 ? 'settlement' : 'legacy')));
-          if (seenIdentity.has(ident)) continue;
-          seenIdentity.add(ident);
-          found.push({ key, snapshot: parsed, slotId: legacySlotName(key) });
-        } catch (e) {
-          // Skip corrupt legacy entry without touching it
-        }
-      }
-
-      if (found.length === 0) {
-        return { migrated: false, index: null, fallbackSnapshot: null, error: null };
-      }
-
-      const writtenSlots = [];
-      const entries = [];
-      try {
-        for (let i = 0; i < found.length; i++) {
-          const item = found[i];
-          const wrapper = {
-            slotId: item.slotId,
-            saveRevision: 1,
-            savedByTabId: tabId,
-            savedAt: Date.now(),
-            sourceLegacyKey: item.key,
-            snapshot: item.snapshot
+        if (!initialized) throw new Error('Not initialized');
+        const automatic = !!(options && options.automatic);
+        const slotId = preferred || ('slot_' + Date.now() + '_' + Math.random().toString(36).slice(2));
+        const generation = 'gen_' + Date.now() + Math.random().toString(36).slice(2);
+        const snapshot = sim.serialize(), meta = buildMetaFromSim(sim, slotId, 1, null);
+        const db = await dbPromise;
+        const tx = db.transaction(['towns', 'townmeta', 'meta'], 'readwrite');
+        const townStore = tx.objectStore('towns'), metaStore = tx.objectStore('meta');
+        let result;
+        const guard = automatic ? metaStore.get('automaticCreated') : metaStore.get('fixture_deleted:' + slotId);
+        guard.onsuccess = function () {
+          if (guard.result) {
+            result = automatic ? { ok: true, existing: true } : { ok: false, reason: 'deleted', message: 'This fixture town was deleted. Start a new town to continue.' };
+            return;
+          }
+          const existing = townStore.get(slotId);
+          existing.onsuccess = function () {
+            if (existing.result) { result = { ok: true, existing: true, slotId }; return; }
+            if (automatic) metaStore.put(true, 'automaticCreated');
+            tx.objectStore('townmeta').put(meta);
+            townStore.add({ slotId, generation, snapshot, revision: 1, meta, savedByTabId: tabId });
+            metaStore.put(slotId, 'active');
+            result = { ok: true, slotId, meta };
           };
-          ls.setItem(WORLD_KEY_PREFIX + item.slotId, JSON.stringify(wrapper));
-          writtenSlots.push(item.slotId);
-          localKnownRevision[item.slotId] = 1;
-          entries.push(buildMetaFromSnapshot(item.snapshot, item.slotId, 1, item.key));
-        }
-
-        const indexObj = {
-          schemaVersion: 1,
-          activeSlotId: entries[0].slotId,
-          towns: entries,
-          migratedLegacyKeys: found.map(function (f) { return f.key; }),
-          deletedLegacyKeys: []
         };
-        writeIndex(indexObj);
-        return { migrated: true, index: indexObj, fallbackSnapshot: null, error: null };
-      } catch (err) {
-        // Roll back only newly created migrated slot copies; NEVER touch LEGACY_KEYS
-        for (let i = 0; i < writtenSlots.length; i++) {
-          try { ls.removeItem(WORLD_KEY_PREFIX + writtenSlots[i]); } catch (e2) {}
-          delete localKnownRevision[writtenSlots[i]];
-        }
-        const msg = isQuotaError(err)
-          ? 'Browser storage is full — migrated copy could not be written, so your existing saved town was opened safely in read-only mode without deleting anything.'
-          : 'Browser storage could not be updated — your existing saved town was opened safely without overwriting anything.';
-        return {
-          migrated: false,
-          index: null,
-          fallbackSnapshot: found[0].snapshot,
-          fallbackLegacyKey: found[0].key,
-          error: { reason: isQuotaError(err) ? 'quota' : 'unavailable', message: msg }
-        };
-      }
+        await finished(tx);
+        if (!result.ok) return result;
+        if (result.existing) { await refresh(); result.slotId = result.slotId || active; return result; }
+        identities[slotId] = generation; known[slotId] = 1; setTabSlotId(slotId);
+        towns = towns.filter(function (item) { return item.slotId !== slotId; }).concat([meta]); active = slotId;
+        try { await refresh(); } catch (_) { result.warning = 'Town saved, but the town list could not be refreshed.'; emit({ type: 'warning', message: result.warning }); }
+        broadcast({ type: 'index_changed', slotId });
+        return result;
+      } catch (e) { return failure(e); }
     }
-
-    function loadTown(slotId) {
-      if (!slotId) return null;
-      const idx = readIndex();
-      if (idx && !idx.towns.some(function (t) { return t.slotId === slotId; })) {
-        delete localKnownRevision[slotId];
-        if (getTabSlotId() === slotId) clearTabSlotId();
-        return null;
-      }
-      const wrapper = readWorldWrapper(slotId);
-      if (!wrapper) {
-        delete localKnownRevision[slotId];
-        if (getTabSlotId() === slotId) clearTabSlotId();
-        return null;
-      }
-      localKnownRevision[slotId] = wrapper.saveRevision || 1;
-      setTabSlotId(slotId);
-
-      // Update activeSlotId non-destructively in index
-      if (idx && idx.activeSlotId !== slotId) {
-        try {
-          idx.activeSlotId = slotId;
-          writeIndex(idx);
-        } catch (e) {
-          // Non-fatal if index write fails on read
-        }
-      }
-      return {
-        slotId,
-        snapshot: wrapper.snapshot,
-        saveRevision: wrapper.saveRevision || 1,
-        sourceLegacyKey: wrapper.sourceLegacyKey || null
-      };
-    }
-
-    function saveTown(slotId, sim, options) {
-      const optsSave = options || {};
-      if (!ls || !slotId || !sim) {
-        return {
-          ok: false,
-          reason: 'unavailable',
-          message: 'Browser storage is unavailable in this window — existing saved towns remain untouched.'
-        };
-      }
-
-      const freshIdxBefore = readIndex();
-      const existing = readWorldWrapper(slotId);
-      const slotInIndex = !!(freshIdxBefore && freshIdxBefore.towns.some(function (t) { return t.slotId === slotId; }));
-      if (!existing || !slotInIndex) {
-        delete localKnownRevision[slotId];
-        if (getTabSlotId() === slotId) clearTabSlotId();
-        return {
-          ok: false,
-          reason: 'deleted',
-          slotId,
-          message: 'This town was deleted in another tab. Autosave is stopped so it will not be restored.'
-        };
-      }
-
-      const knownRev = localKnownRevision[slotId] || 0;
-      if (!optsSave.forceTakeover) {
-        const extRev = existing.saveRevision || 1;
-        if (extRev > knownRev && existing.savedByTabId && existing.savedByTabId !== tabId) {
-          return {
-            ok: false,
-            reason: 'conflict',
-            latestRevision: extRev,
-            message: 'This town was updated in another tab. Reload latest or switch towns to avoid overwriting progress.'
-          };
-        }
-      }
-
-      const nextRev = Math.max(knownRev, existing ? (existing.saveRevision || 1) : 0) + 1;
-      const snapshot = sim.serialize();
-      const wrapper = {
-        slotId,
-        saveRevision: nextRev,
-        savedByTabId: tabId,
-        savedAt: Date.now(),
-        sourceLegacyKey: (existing && existing.sourceLegacyKey) || optsSave.sourceLegacyKey || null,
-        snapshot
-      };
-
+    async function deleteTown(slotId) {
       try {
-        ls.setItem(WORLD_KEY_PREFIX + slotId, JSON.stringify(wrapper));
-      } catch (err) {
-        return {
-          ok: false,
-          reason: isQuotaError(err) ? 'quota' : 'unavailable',
-          message: isQuotaError(err)
-            ? 'Browser storage is full — latest progress could not be saved. All earlier saved towns remain untouched.'
-            : 'Saving failed in this browser — existing saved towns remain untouched.'
+        const db = await dbPromise;
+        const tx = db.transaction(['towns', 'townmeta', 'events', 'meta', 'namespaces', 'outbox'], 'readwrite');
+        const townsStore = tx.objectStore('towns'), events = tx.objectStore('events');
+        const get = townsStore.get(slotId), namespace = tx.objectStore('namespaces').get(slotId);
+        let deletedName = null;
+        get.onsuccess = function () { deletedName = get.result && get.result.meta.name; if (get.result && slotId.indexOf('slot_seed_') === 0) tx.objectStore('meta').put(true, 'fixture_deleted:' + slotId); townsStore.delete(slotId); tx.objectStore('townmeta').delete(slotId); };
+        const cursor = events.index('town').openKeyCursor(IDBKeyRange.only(slotId));
+        cursor.onsuccess = function () { const c = cursor.result; if (c) { events.delete(c.primaryKey); c.continue(); } };
+        namespace.onsuccess = function () {
+          const oldNamespace = namespace.result;
+          tx.objectStore('namespaces').delete(slotId);
+          if (!oldNamespace) return;
+          const outbox = tx.objectStore('outbox'), oldCursor = outbox.openCursor();
+          oldCursor.onsuccess = function () { const c = oldCursor.result; if (c) { if (c.value.town === oldNamespace) c.delete(); c.continue(); } };
         };
-      }
-
-      // Re-read index fresh from localStorage so towns created/updated/deleted in other tabs are respected
-      const freshIdx = readIndex();
-      if (!freshIdx || !freshIdx.towns.some(function (t) { return t.slotId === slotId; })) {
-        // Racing delete in another tab: remove just-written payload so deleted town is never restored
-        try { ls.removeItem(WORLD_KEY_PREFIX + slotId); } catch (e2) {}
-        delete localKnownRevision[slotId];
+        const preference = tx.objectStore('meta').get('active');
+        preference.onsuccess = function () { if (preference.result === slotId) tx.objectStore('meta').delete('active'); };
+        await finished(tx);
+        delete known[slotId]; delete identities[slotId];
         if (getTabSlotId() === slotId) clearTabSlotId();
-        return {
-          ok: false,
-          reason: 'deleted',
-          slotId,
-          message: 'This town was deleted in another tab. Autosave is stopped so it will not be restored.'
-        };
-      }
-
-      const prevEntry = freshIdx.towns.find(function (t) { return t.slotId === slotId; });
-      const meta = buildMetaFromSim(
-        sim,
-        slotId,
-        nextRev,
-        wrapper.sourceLegacyKey,
-        prevEntry ? prevEntry.createdAt : undefined
-      );
-      const nextTowns = freshIdx.towns.filter(function (t) { return t.slotId !== slotId; });
-      nextTowns.push(meta);
-      freshIdx.towns = nextTowns;
-      if (!Array.isArray(freshIdx.migratedLegacyKeys)) freshIdx.migratedLegacyKeys = [];
-      if (!Array.isArray(freshIdx.deletedLegacyKeys)) freshIdx.deletedLegacyKeys = [];
-      if (optsSave.setActive) {
-        freshIdx.activeSlotId = slotId;
-      }
-
-      try {
-        writeIndex(freshIdx);
-      } catch (err) {
-        // Restore previous wrapper if possible so index and payload never diverge on quota error
-        if (existing) {
-          try { ls.setItem(WORLD_KEY_PREFIX + slotId, JSON.stringify(existing)); } catch (e2) {}
-        }
-        return {
-          ok: false,
-          reason: isQuotaError(err) ? 'quota' : 'unavailable',
-          message: isQuotaError(err)
-            ? 'Browser storage is full — town index could not be updated. Existing saved towns remain untouched.'
-            : 'Saving failed — existing saved towns remain untouched.'
-        };
-      }
-
-      localKnownRevision[slotId] = nextRev;
-      setTabSlotId(slotId);
-      broadcast({ type: 'world_changed', slotId, saveRevision: nextRev });
-      return { ok: true, slotId, saveRevision: nextRev, meta };
+        towns = towns.filter(function (item) { return item.slotId !== slotId; });
+        if (active === slotId) active = null;
+        try { await refresh(); } catch (_) { emit({ type: 'warning', message: 'Town deleted, but the town list could not be refreshed.' }); }
+        const nextActiveSlotId = towns.length ? towns[0].slotId : null;
+        broadcast({ type: 'world_deleted', slotId });
+        return { ok: true, slotId, deletedName, nextActiveSlotId, remainingCount: towns.length };
+      } catch (e) { return failure(e); }
     }
-
-    function createAndSaveTown(sim, preferredSlotId) {
-      if (!ls || !sim) {
-        return {
-          ok: false,
-          reason: 'unavailable',
-          message: 'Browser storage is unavailable — cannot save a new town.'
-        };
-      }
-      const slotId = preferredSlotId || ('slot_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
-      const existing = readWorldWrapper(slotId);
-      const nextRev = existing ? (existing.saveRevision || 1) + 1 : 1;
-      const snapshot = sim.serialize();
-      const wrapper = {
-        slotId,
-        saveRevision: nextRev,
-        savedByTabId: tabId,
-        savedAt: Date.now(),
-        sourceLegacyKey: null,
-        snapshot
-      };
-
-      try {
-        ls.setItem(WORLD_KEY_PREFIX + slotId, JSON.stringify(wrapper));
-      } catch (err) {
-        return {
-          ok: false,
-          reason: isQuotaError(err) ? 'quota' : 'unavailable',
-          message: isQuotaError(err)
-            ? 'Browser storage is full — could not create a new town. Your existing saved towns remain untouched.'
-            : 'Could not save new town — your existing saved towns remain untouched.'
-        };
-      }
-
-      const freshIdx = readIndex() || {
-        schemaVersion: 1,
-        activeSlotId: slotId,
-        towns: [],
-        migratedLegacyKeys: [],
-        deletedLegacyKeys: []
-      };
-      if (!Array.isArray(freshIdx.migratedLegacyKeys)) freshIdx.migratedLegacyKeys = [];
-      if (!Array.isArray(freshIdx.deletedLegacyKeys)) freshIdx.deletedLegacyKeys = [];
-      const prevEntry = freshIdx.towns.find(function (t) { return t.slotId === slotId; });
-      const meta = buildMetaFromSim(sim, slotId, nextRev, null, prevEntry ? prevEntry.createdAt : undefined);
-      const nextTowns = freshIdx.towns.filter(function (t) { return t.slotId !== slotId; });
-      nextTowns.push(meta);
-      freshIdx.towns = nextTowns;
-      freshIdx.activeSlotId = slotId;
-
-      try {
-        writeIndex(freshIdx);
-      } catch (err) {
-        if (!existing) {
-          try { ls.removeItem(WORLD_KEY_PREFIX + slotId); } catch (e2) {}
-        } else {
-          try { ls.setItem(WORLD_KEY_PREFIX + slotId, JSON.stringify(existing)); } catch (e2) {}
-        }
-        return {
-          ok: false,
-          reason: isQuotaError(err) ? 'quota' : 'unavailable',
-          message: isQuotaError(err)
-            ? 'Browser storage is full — could not save the new town. Your existing saved towns remain untouched.'
-            : 'Could not update town list — your existing saved towns remain untouched.'
-        };
-      }
-
-      localKnownRevision[slotId] = nextRev;
-      setTabSlotId(slotId);
-      broadcast({ type: 'index_changed', slotId, saveRevision: nextRev });
-      return { ok: true, slotId, saveRevision: nextRev, meta };
-    }
-
-    function deleteTown(slotId) {
-      if (!ls || !slotId) {
-        return {
-          ok: false,
-          reason: 'unavailable',
-          message: 'Browser storage is unavailable — could not delete this town.'
-        };
-      }
-
-      const prevIndexRaw = readRaw(INDEX_KEY);
-      const freshIdx = readIndex();
-      if (!freshIdx) {
-        return {
-          ok: false,
-          reason: 'corrupt',
-          message: 'Saved town list could not be read — existing saves were left untouched.'
-        };
-      }
-
-      const worldKey = WORLD_KEY_PREFIX + slotId;
-      const prevWorldRaw = readRaw(worldKey);
-      const targetEntry = freshIdx.towns.find(function (t) { return t.slotId === slotId; }) || null;
-
-      if (!targetEntry && prevWorldRaw === null) {
-        delete localKnownRevision[slotId];
-        if (getTabSlotId() === slotId) clearTabSlotId();
-        return {
-          ok: true,
-          alreadyDeleted: true,
-          slotId,
-          deletedName: null,
-          remainingCount: freshIdx.towns.length,
-          nextActiveSlotId: freshIdx.activeSlotId || null
-        };
-      }
-
-      if (!targetEntry && prevWorldRaw !== null) {
-        try {
-          ls.removeItem(worldKey);
-        } catch (err) {
-          return {
-            ok: false,
-            reason: 'unavailable',
-            message: 'Could not free town storage — your saved towns remain intact.'
-          };
-        }
-        delete localKnownRevision[slotId];
-        if (getTabSlotId() === slotId) clearTabSlotId();
-        return {
-          ok: true,
-          alreadyDeleted: false,
-          slotId,
-          deletedName: null,
-          remainingCount: freshIdx.towns.length,
-          nextActiveSlotId: freshIdx.activeSlotId || null
-        };
-      }
-
-      const nextTowns = freshIdx.towns.filter(function (t) { return t.slotId !== slotId; });
-      let nextActiveSlotId = null;
-      if (freshIdx.activeSlotId && freshIdx.activeSlotId !== slotId &&
-          nextTowns.some(function (t) { return t.slotId === freshIdx.activeSlotId; })) {
-        nextActiveSlotId = freshIdx.activeSlotId;
-      } else if (nextTowns.length > 0) {
-        const sortedNext = nextTowns.slice().sort(function (a, b) {
-          return (b.updatedAt || 0) - (a.updatedAt || 0);
-        });
-        nextActiveSlotId = sortedNext[0].slotId;
-      }
-
-      const migratedLegacyKeys = Array.isArray(freshIdx.migratedLegacyKeys) ? freshIdx.migratedLegacyKeys.slice() : [];
-      const deletedLegacyKeys = Array.isArray(freshIdx.deletedLegacyKeys) ? freshIdx.deletedLegacyKeys.slice() : [];
-      let sourceLegacyKey = targetEntry.sourceLegacyKey || null;
-      if (!sourceLegacyKey && prevWorldRaw) {
-        try {
-          const parsedPrev = JSON.parse(prevWorldRaw);
-          if (parsedPrev && parsedPrev.sourceLegacyKey) sourceLegacyKey = parsedPrev.sourceLegacyKey;
-        } catch (e) {}
-      }
-      if (sourceLegacyKey && deletedLegacyKeys.indexOf(sourceLegacyKey) === -1) {
-        deletedLegacyKeys.push(sourceLegacyKey);
-      }
-
-      const nextIdx = {
-        schemaVersion: 1,
-        activeSlotId: nextActiveSlotId,
-        towns: nextTowns,
-        migratedLegacyKeys: migratedLegacyKeys,
-        deletedLegacyKeys: deletedLegacyKeys
-      };
-
-      // Write shrunken index first so deletion succeeds even at 100% quota and stays atomic on write errors
-      try {
-        writeIndex(nextIdx);
-      } catch (err) {
-        return {
-          ok: false,
-          reason: isQuotaError(err) ? 'quota' : 'unavailable',
-          message: isQuotaError(err)
-            ? 'Browser storage could not be updated — your saved towns remain untouched.'
-            : 'Could not delete town because browser storage failed — your saved towns remain untouched.'
-        };
-      }
-
-      try {
-        ls.removeItem(worldKey);
-      } catch (err) {
-        if (prevIndexRaw !== null) {
-          try { ls.setItem(INDEX_KEY, prevIndexRaw); } catch (e2) {}
-        }
-        return {
-          ok: false,
-          reason: 'unavailable',
-          message: 'Could not free town storage — your saved towns remain intact.'
-        };
-      }
-
-      delete localKnownRevision[slotId];
-      if (getTabSlotId() === slotId) clearTabSlotId();
-      broadcast({
-        type: 'world_deleted',
-        slotId,
-        nextActiveSlotId,
-        remainingCount: nextTowns.length
-      });
-
-      return {
-        ok: true,
-        alreadyDeleted: false,
-        slotId,
-        deletedName: targetEntry.name || null,
-        remainingCount: nextTowns.length,
-        nextActiveSlotId
-      };
-    }
-
-    function takeoverTown(slotId, sim) {
-      return saveTown(slotId, sim, { forceTakeover: true, setActive: true });
-    }
-
-    function onExternalChange(fn) {
-      if (typeof fn === 'function') listeners.push(fn);
-    }
-
-    function getKnownRevision(slotId) {
-      return localKnownRevision[slotId] || 0;
-    }
-
-    return {
-      tabId,
-      migrateIfNeeded,
-      listTowns,
-      getActiveSlotId,
-      getTabSlotId,
-      setTabSlotId,
-      clearTabSlotId,
-      hasTown,
-      loadTown,
-      saveTown,
-      createAndSaveTown,
-      deleteTown,
-      takeoverTown,
-      onExternalChange,
-      getKnownRevision,
-      readIndex,
-      readWorldWrapper
-    };
+    async function residentSnapshot(slotId, resident) { const db = await dbPromise, tx = db.transaction('towns'), req = tx.objectStore('towns').get(slotId); await finished(tx); const town = req.result; return town && town.snapshot.residents.find(function (r) { return String(r.id) === String(resident); }); }
+    return { tabId, dbPromise, residentSnapshot, migrateIfNeeded, listTowns: function () { return towns.slice().sort(function (a,b) { return b.updatedAt-a.updatedAt; }); }, getActiveSlotId: function () { return active; }, getTabSlotId, setTabSlotId, clearTabSlotId, hasTown: function (s) { return towns.some(function (t) { return t.slotId === s; }); }, loadTown, saveTown, createAndSaveTown, deleteTown, onExternalChange: function (f) { listeners.push(f); }, getKnownRevision: function (s) { return known[s] || 0; }, getGeneration: function (s) { return identities[s]; } };
   }
-
-  IdleTown.Storage = {
-    INDEX_KEY,
-    WORLD_KEY_PREFIX,
-    TAB_SLOT_KEY,
-    LEGACY_KEYS,
-    isValidSnapshot,
-    createStorageController
-  };
+  IdleTown.Storage = { INDEX_KEY, WORLD_KEY_PREFIX, TAB_SLOT_KEY, LEGACY_KEYS, isValidSnapshot, createStorageController };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 ;
 
@@ -30030,6 +29586,7 @@
     });
 
     function openStories(tab) {
+      archiveGeneration++; archiveLoading = null;
       state.mode = 'log';
       if (tab === 'chapters' || tab === 'feed') state.storiesTab = tab;
       state.selectedResidentId = null;
@@ -30040,6 +29597,7 @@
     }
 
     function openBuildings() {
+      archiveGeneration++; archiveLoading = null;
       state.mode = 'buildings';
       state.selectedResidentId = null;
       state.selectedBuildingId = null;
@@ -30049,6 +29607,7 @@
     }
 
     function openRoster(filter) {
+      archiveGeneration++; archiveLoading = null;
       state.mode = 'roster';
       if (filter) state.rosterFilter = filter;
       state.selectedResidentId = null;
@@ -30059,6 +29618,7 @@
     }
 
     function openTowns() {
+      archiveGeneration++; archiveLoading = null;
       state.mode = 'towns';
       state.selectedResidentId = null;
       state.selectedBuildingId = null;
@@ -30069,6 +29629,7 @@
     }
 
     function closePanel() {
+      archiveGeneration++; archiveLoading = null;
       closeDeleteConfirm();
       state.mode = null;
       state.selectedResidentId = null;
@@ -30083,6 +29644,7 @@
     }
 
     function openResident(resId, peekOnMobile, fromBuildingId) {
+      archiveGeneration++; archiveLoading = null;
       state.mode = 'resident';
       state.selectedResidentId = resId;
       state.selectedBuildingId = null;
@@ -30097,6 +29659,7 @@
     }
 
     function openBuilding(buildingId) {
+      archiveGeneration++; archiveLoading = null;
       state.mode = 'building';
       state.selectedBuildingId = buildingId;
       state.lastOpenedBuildingId = buildingId;
@@ -30352,7 +29915,12 @@
       return parts.join(' · ');
     }
 
+    let archiveSim = null, archiveSlot = null, archiveResident = null, archiveGeneration = 0, archiveItems = [], archiveNext = null, archiveSummary = null, archiveStatus = '', archiveLoading = null;
     function renderResidentInspector(sim, r) {
+      const currentSlot = callbacks.getActiveSlotId ? callbacks.getActiveSlotId() : null;
+      if (archiveSim !== sim || archiveSlot !== currentSlot || archiveResident !== r.id) {
+        archiveGeneration++; archiveSim = sim; archiveSlot = currentSlot; archiveResident = r.id; archiveItems = []; archiveNext = null; archiveSummary = null; archiveStatus = ''; archiveLoading = null;
+      }
       const home = sim.buildingById[r.homeId];
       const homeDist = home && IdleTown.Settlement && IdleTown.Settlement.getNeighborhoodName
         ? IdleTown.Settlement.getNeighborhoodName(sim.town, home.x + home.w * 0.5, home.y + home.h * 0.5)
@@ -30487,6 +30055,7 @@
         }
       }
 
+      html += '<button type="button" class="pill-btn" data-resident-data>View saved resident data</button>';
       html += '<div class="tab-row">';
       html += '<button class="tab-btn ' + (state.residentTab === 'life' ? 'active' : '') + '" data-tab="life">Life History' + (history.length > 0 ? ' (' + history.length + ')' : '') + '</button>';
       html += '<button class="tab-btn ' + (state.residentTab === 'memories' ? 'active' : '') + '" data-tab="memories">Recent' + (shortMemories.length > 0 ? ' (' + shortMemories.length + ')' : '') + '</button>';
@@ -30670,9 +30239,77 @@
 
       elPanelBody.querySelectorAll('[data-tab]').forEach(function (btn) {
         btn.addEventListener('click', function () {
+          if (state.residentTab !== btn.getAttribute('data-tab')) { archiveGeneration++; archiveLoading = null; }
           state.residentTab = btn.getAttribute('data-tab');
           renderPanel(sim, false);
         });
+      });
+      const dataButton = elPanelBody.querySelector('[data-resident-data]');
+      if (dataButton) dataButton.addEventListener('click', async function () {
+        const slot = callbacks.getActiveSlotId(), residentId = r.id;
+        const dialog = document.createElement('dialog'); dialog.className = 'resident-data-dialog'; dialog.setAttribute('aria-labelledby', 'resident-data-title');
+        dialog.innerHTML = '<div class="resident-data-head"><h2 id="resident-data-title">Saved resident data</h2><button type="button" data-close aria-label="Close">✕</button></div><p data-status>Loading saved data…</p><div data-content></div><button type="button" data-more hidden>Load older activity</button> <button type="button" data-export hidden>Export resident data</button>';
+        document.body.appendChild(dialog); dialog.querySelector('[data-close]').onclick = function () { dialog.close(); }; dialog.addEventListener('close', function () { dialog.remove(); if (dataButton.isConnected) dataButton.focus(); }); dialog.showModal(); dialog.querySelector('[data-close]').focus();
+        const status = dialog.querySelector('[data-status]'), content = dialog.querySelector('[data-content]'), more = dialog.querySelector('[data-more]'), exportButton = dialog.querySelector('[data-export]');
+        let snapshot, next = null, allEvents = [];
+        function ensureCurrent() { if (!dialog.open || !callbacks.isResidentDataCurrent(slot, sim)) throw new Error('This resident is no longer open. Close this window and reopen the resident.'); }
+        function entries(title, items, render) { const section = document.createElement('section'); const heading = document.createElement('h3'); heading.textContent = title; section.appendChild(heading); if (!items.length) { const p = document.createElement('p'); p.textContent = 'None saved.'; section.appendChild(p); } items.forEach(function (item) { const p = document.createElement('p'); p.textContent = render(item); section.appendChild(p); }); content.appendChild(section); return section; }
+        try {
+          snapshot = await callbacks.getResidentSnapshot(slot, residentId);
+          ensureCurrent();
+          if (!snapshot) throw new Error('No saved snapshot for this resident.');
+          status.textContent = 'Last saved snapshot and locally recorded history.';
+          entries('Profile', [snapshot], function (x) { return [x.name, x.role, x.ageGroup, x.emotion, x.currentActivity].filter(Boolean).join(' · '); });
+          const details = document.createElement('details'), summary = document.createElement('summary'); summary.textContent = 'All saved profile fields'; details.appendChild(summary);
+          function describe(value, parent, depth) {
+            if (value && typeof value === 'object') {
+              Object.keys(value).forEach(function (key) {
+                const v = value[key], row = document.createElement('div');
+                if (v && typeof v === 'object' && depth < 8) { const d = document.createElement('details'), h = document.createElement('summary'); h.textContent = key.replace(/([A-Z])/g, ' $1') + (Array.isArray(v) ? ' (' + v.length + ')' : ''); d.appendChild(h); describe(v, d, depth + 1); row.appendChild(d); }
+                else { row.textContent = key.replace(/([A-Z])/g, ' $1') + ': ' + (v == null ? '—' : String(v)); }
+                parent.appendChild(row);
+              });
+            }
+          }
+          describe(snapshot, details, 0); content.appendChild(details);
+          entries('Relationships', Object.entries(snapshot.relationships || {}), function (pair) { const other = sim.residentById[pair[0]]; return (other ? other.name : pair[0]) + ' · ' + (pair[1].status || '') + ' · affinity ' + (pair[1].affinity == null ? 'unknown' : pair[1].affinity); });
+          entries('Recent memories', snapshot.memories || [], function (x) { return 'Day ' + (x.day || '?') + (x.timeStr ? ' · ' + x.timeStr : '') + ' · ' + (x.text || x.summary || x.tag || 'Memory'); });
+          entries('Milestones', snapshot.lifeHistory || [], function (x) { return 'Day ' + (x.day || '?') + ' · ' + (x.title || '') + ' — ' + (x.summary || ''); });
+          const activity = entries('Recorded activity and memories', [], function () {}); activity.lastChild.remove();
+          async function load() {
+            more.hidden = false; more.disabled = true;
+            try {
+              ensureCurrent();
+              const page = await callbacks.getHistoryPage(slot, residentId, next);
+              ensureCurrent();
+              allEvents = allEvents.concat(page.events);
+              page.events.forEach(function (x) {
+                const p = document.createElement('p');
+                const time = Number.isFinite(x.minutes) ? String(Math.floor(x.minutes / 60)).padStart(2, '0') + ':' + String(Math.floor(x.minutes % 60)).padStart(2, '0') : '';
+                p.textContent = ['Day ' + x.day, time, x.kind, x.data.placeName, x.data.summary || x.data.title || x.data.narrative, x.data.reason].filter(Boolean).join(' · ');
+                activity.appendChild(p);
+              });
+              next = page.next; more.hidden = !next;
+              if (!allEvents.length) { const p = document.createElement('p'); p.textContent = 'No recorded history yet.'; activity.appendChild(p); }
+            } finally { more.disabled = false; }
+          }
+          more.onclick = function () { load().catch(function (e) { status.textContent = e.message || 'Could not load history. Try again.'; }); };
+          try { await load(); } catch (e) { status.textContent = e.message || 'Could not load history. Try again.'; }
+          exportButton.hidden = false;
+          exportButton.onclick = async function () {
+            exportButton.disabled = true;
+            try {
+              ensureCurrent();
+              let cursor = next;
+              const exported = allEvents.slice();
+              while (cursor) { const page = await callbacks.getHistoryPage(slot, residentId, cursor); ensureCurrent(); exported.push.apply(exported, page.events); cursor = page.next; }
+              const url = URL.createObjectURL(new Blob([JSON.stringify({ resident: snapshot, history: exported }, null, 2)], { type: 'application/json' }));
+              const a = document.createElement('a'); a.href = url; a.download = 'idle-town-resident.json'; a.click();
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (e) { status.textContent = e.message || 'Export failed; saved data is unchanged.'; }
+            finally { exportButton.disabled = false; }
+          };
+        } catch (e) { status.textContent = e.message || 'Could not read saved resident data.'; }
       });
       elPanelBody.querySelectorAll('[data-jump-res]').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -31297,6 +30934,125 @@
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 ;
 
+// src/history.js
+(function (global) {
+  'use strict';
+  const IdleTown = global.IdleTown = global.IdleTown || {};
+  function createHistory(storage) {
+    let attached = null, slot = null, pending = [], busy = false, inFlightCount = 0, listener = function () {}, warning = '';
+    const tokenBySimulation = new WeakMap(), simulationTokens = new Map();
+    let nextSimulationToken = 0;
+    function status(message) { warning = message; listener({ loss: warning, delivery: '' }); }
+    function clean(value, length) { return typeof value === 'string' ? value.slice(0, length) : ''; }
+    function attach(sim, nextSlot) {
+      if (attached === sim && slot === nextSlot) return;
+      if (attached) attached.setRecorderSink(null);
+      attached = sim; slot = nextSlot;
+      if (!sim || !slot) return;
+      let simulationToken = tokenBySimulation.get(sim);
+      if (!simulationToken) { simulationToken = ++nextSimulationToken; tokenBySimulation.set(sim, simulationToken); }
+      if (simulationTokens.has(slot) && simulationTokens.get(slot) !== simulationToken) {
+        pending = pending.filter(function (event) { return event.slotId !== slot; });
+      }
+      simulationTokens.set(slot, simulationToken);
+      const generation = storage.getGeneration(slot), capturedSlot = slot;
+      sim.setRecorderSink(function (event) {
+        const p = event.payload || {};
+        const kind = event.kind === 'activity_complete' ? 'activity' : event.kind === 'life_milestone' ? 'milestone' : event.kind === 'memory' && Math.abs(p.valence || 0) >= 2 ? 'memory' : null;
+        if (!kind || !event.residentId) return;
+        if (pending.length + inFlightCount >= 2000) { status('History queue is full. Some new activity could not be retained.'); return; }
+        const now = Date.now();
+        const data = { summary: clean(event.summary, 200) };
+        if (kind === 'activity') Object.assign(data, { actionId: clean(p.actionId, 100), placeName: clean(p.placeName, 80), reason: clean(p.reason, 200) });
+        if (kind === 'memory') Object.assign(data, { tag: clean(p.tag, 100), placeId: clean(p.placeId, 160), targetId: clean(p.targetId, 160), valence: Math.max(-10, Math.min(10, Number(p.valence) || 0)) });
+        if (kind === 'milestone') Object.assign(data, { title: clean(p.title, 200), narrative: clean(p.summary, 200), kind: clean(p.kind, 100), subtype: clean(p.subtype, 100), importance: Math.max(0, Math.min(100, Number(p.importance) || 0)), placeId: clean(p.placeId, 160) });
+        pending.push({ id: now + '_' + Math.random().toString(36).slice(2), slotId: capturedSlot, generation, simulationToken, revision: storage.getKnownRevision(capturedSlot), resident: String(event.residentId), kind, queuedAt: now * 1000 + Math.floor(Math.random() * 1000), day: event.simDay, minutes: event.simMinutes, data });
+      });
+    }
+    // The index orders by capture time, and two passes preserve milestones when possible.
+    function prune(index, range, limit) {
+      const count = index.count(range);
+      count.onsuccess = function () {
+        let excess = count.result - limit;
+        if (excess <= 0) return;
+        function pass(includeMilestones) {
+          const request = index.openCursor(range);
+          request.onsuccess = function () {
+            const cursor = request.result;
+            if (!cursor || excess <= 0) { if (excess > 0 && !includeMilestones) pass(true); return; }
+            if (includeMilestones || cursor.value.kind !== 'milestone') { cursor.delete(); excess--; }
+            cursor.continue();
+          };
+        }
+        pass(false);
+      };
+    }
+    async function flush() {
+      if (busy || !pending.length) return;
+      busy = true;
+      const batch = pending.splice(0, 200), deferred = [];
+      inFlightCount = batch.length;
+      try {
+        const db = await storage.dbPromise;
+        const tx = db.transaction(['towns', 'events'], 'readwrite');
+        const events = tx.objectStore('events'), towns = tx.objectStore('towns');
+        const groups = new Map();
+        batch.forEach(function (event) {
+          const key = event.slotId + '\u0000' + event.generation;
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(event);
+        });
+        groups.forEach(function (items) {
+          const get = towns.get(items[0].slotId);
+          get.onsuccess = function () {
+            const town = get.result;
+            items = items.filter(function (event) { return simulationTokens.get(event.slotId) === event.simulationToken; });
+            if (!items.length || !town || town.generation !== items[0].generation) return;
+            if (town.savedByTabId !== storage.tabId) {
+              const valid = items.filter(function (event) { return event.revision === town.revision && event.revision === storage.getKnownRevision(event.slotId); });
+              deferred.push.apply(deferred, valid);
+              if (valid.length !== items.length) status('Some unsaved history was discarded because this town changed in another tab.');
+              return;
+            }
+            items.forEach(function (event) { events.put(event); });
+            const residents = new Set(items.map(function (event) { return event.resident; }));
+            residents.forEach(function (resident) {
+              prune(events.index('resident'), IDBKeyRange.bound([items[0].slotId, resident, 0, ''], [items[0].slotId, resident, Number.MAX_SAFE_INTEGER, '\uffff']), 500);
+            });
+            prune(events.index('townTime'), IDBKeyRange.bound([items[0].slotId, 0, ''], [items[0].slotId, Number.MAX_SAFE_INTEGER, '\uffff']), 2000);
+          };
+        });
+        await new Promise(function (resolve, reject) { tx.oncomplete = resolve; tx.onabort = function () { reject(tx.error || new Error('History transaction failed')); }; });
+        pending = deferred.concat(pending);
+      } catch (_) {
+        pending = batch.concat(pending);
+        status('History could not be saved. Existing data is intact; new history remains queued in this tab.');
+      } finally { inFlightCount = 0; busy = false; }
+    }
+    async function page(currentSlot, resident, before) {
+      const db = await storage.dbPromise;
+      const tx = db.transaction('events'), index = tx.objectStore('events').index('resident');
+      const high = before || [currentSlot, String(resident), Number.MAX_SAFE_INTEGER, '\uffff'];
+      const req = index.openCursor(IDBKeyRange.bound([currentSlot, String(resident), 0, ''], high, false, !!before), 'prev');
+      const result = [];
+      return new Promise(function (resolve, reject) {
+        req.onsuccess = function () {
+          const cursor = req.result;
+          if (cursor && result.length < 30) { result.push(cursor.value); cursor.continue(); return; }
+          const last = result[result.length - 1];
+          resolve({ events: result, next: cursor && last ? [currentSlot, String(resident), last.queuedAt, last.id] : null, summary: null });
+        };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+    global.setInterval(flush, 2000);
+    global.addEventListener('pagehide', flush);
+    return { attach, page, flush, forget: function (s) { simulationTokens.delete(s); pending = pending.filter(function (event) { return event.slotId !== s; }); }, clearLoss: function () { status(''); }, onStatus: function (fn) { listener = fn; status(warning); } };
+  }
+  IdleTown.History = { createHistory };
+})(window);
+;
+
 // src/main.js
 (function (global) {
   'use strict';
@@ -31317,7 +31073,7 @@
     return /^\d+$/.test(s) ? parseInt(s, 10) : s;
   }
 
-  function bootstrap() {
+  async function bootstrap() {
     const canvas = document.getElementById('town-canvas');
     const atlas = IdleTown.Sprites.createSpriteAtlas();
     const renderer = IdleTown.Renderer.createRenderer(canvas, atlas);
@@ -31325,6 +31081,7 @@
     const audio = IdleTown.Audio.createAudioController();
     const storage = IdleTown.Storage.createStorageController();
     const runtimeErrors = [];
+    const history = IdleTown.History.createHistory(storage);
 
     window.addEventListener('error', function (ev) {
       runtimeErrors.push(String(ev.message || ev.error || 'Unknown error'));
@@ -31344,18 +31101,19 @@
     let storageWarningMsg = null;
     let sim;
 
-    const mig = storage.migrateIfNeeded();
-    if (mig.error) {
-      storageWarningMsg = mig.error.message;
-    }
+    const mig = await storage.migrateIfNeeded();
+    if (mig.error) storageWarningMsg = mig.error.message;
+    else if (mig.warning) storageWarningMsg = mig.warning;
 
-    if (querySeed !== null) {
+    if (querySeed !== null && !mig.error) {
       const reqMode = modeParam === 'legacy' ? 'legacy' : 'settlement';
-      sim = IdleTown.Simulation.createSimulation(querySeed, null, { mode: reqMode });
       const seedSlot = 'slot_seed_' + String(querySeed) + '_' + reqMode;
-      const saveRes = storage.createAndSaveTown(sim, seedSlot);
+      const prior = await storage.loadTown(seedSlot);
+      sim = prior ? IdleTown.Simulation.fromSave(prior.snapshot) : IdleTown.Simulation.createSimulation(querySeed, null, { mode: reqMode });
+      const saveRes = prior ? { ok: true, slotId: seedSlot } : await storage.createAndSaveTown(sim, seedSlot);
       if (saveRes.ok) {
         activeSlotId = saveRes.slotId;
+        if (saveRes.existing) { const loaded = await storage.loadTown(activeSlotId); if (loaded) sim = IdleTown.Simulation.fromSave(loaded.snapshot); }
       } else {
         storageWarningMsg = saveRes.message;
         readOnlyFallback = true;
@@ -31367,18 +31125,18 @@
       showLegacyBanner = sim.state.townMode === 'legacy';
     } else {
       const tabSlot = storage.getTabSlotId();
-      let loaded = tabSlot ? storage.loadTown(tabSlot) : null;
+      let loaded = tabSlot ? await storage.loadTown(tabSlot) : null;
       if (tabSlot && !loaded) {
         storage.clearTabSlotId();
       }
       if (!loaded) {
         const activePref = storage.getActiveSlotId();
-        if (activePref) loaded = storage.loadTown(activePref);
+        if (activePref) loaded = await storage.loadTown(activePref);
       }
       if (!loaded) {
         const allSaved = storage.listTowns();
         for (let i = 0; i < allSaved.length; i++) {
-          loaded = storage.loadTown(allSaved[i].slotId);
+          loaded = await storage.loadTown(allSaved[i].slotId);
           if (loaded) break;
         }
       }
@@ -31395,12 +31153,16 @@
         activeSlotId = null;
         noSavedTowns = true;
         openEmptyTownsOnBoot = true;
+      } else if (mig.error) {
+        sim = IdleTown.Simulation.createSimulation(123456, null, { mode: 'settlement' });
+        readOnlyFallback = true;
       } else {
         const freshSeed = Math.floor(100000 + Math.random() * 899999);
         sim = IdleTown.Simulation.createSimulation(freshSeed, null, { mode: 'settlement' });
-        const saveRes = storage.createAndSaveTown(sim);
+        const saveRes = await storage.createAndSaveTown(sim, null, { automatic: true });
         if (saveRes.ok) {
           activeSlotId = saveRes.slotId;
+          if (saveRes.existing) { const loaded = await storage.loadTown(activeSlotId); if (loaded) sim = IdleTown.Simulation.fromSave(loaded.snapshot); }
         } else {
           storageWarningMsg = saveRes.message;
           readOnlyFallback = true;
@@ -31411,6 +31173,7 @@
     const SPEED_OPTIONS = [0, 1, 2, 4, 8];
     const speedMultiplierState = { value: 1 };
     const simTimeBaseRate = 1440 / IdleTown.Calendar.REAL_SECONDS_PER_DAY;
+    history.attach(sim, activeSlotId);
 
 
     function setSpeedMultiplier(spd) {
@@ -31425,6 +31188,7 @@
 
     function handleActiveTownDeletedExternally(msg) {
       autosaveStoppedForDeletion = true;
+      history.attach(null, null);
       storage.clearTabSlotId();
       if (ui && ui.closeDeleteConfirm) ui.closeDeleteConfirm();
       if (ui && ui.setTabConflictBanner) {
@@ -31436,15 +31200,16 @@
       }
     }
 
-    function saveCurrentTown(options) {
+    async function saveCurrentTown(options) {
       const optsSave = options || {};
       if (autosaveStoppedForDeletion || noSavedTowns) return false;
       if (autosavePausedForConflict && !optsSave.forceTakeover) return false;
       if (!activeSlotId) {
         if (readOnlyFallback) return false;
-        const created = storage.createAndSaveTown(sim);
+        const created = await storage.createAndSaveTown(sim);
         if (created.ok) {
           activeSlotId = created.slotId;
+          history.attach(sim, activeSlotId);
           storageWarningMsg = null;
           ui.setStorageWarning(null);
           return true;
@@ -31453,7 +31218,9 @@
         ui.setStorageWarning(created.message);
         return false;
       }
-      const res = storage.saveTown(activeSlotId, sim, optsSave);
+      const savedSlot = activeSlotId, savedSim = sim;
+      const res = await storage.saveTown(savedSlot, savedSim, optsSave);
+      if (savedSlot !== activeSlotId || savedSim !== sim) return res.ok;
       if (!res.ok) {
         if (res.reason === 'deleted') {
           handleActiveTownDeletedExternally(res.message);
@@ -31466,19 +31233,20 @@
         }
         return false;
       }
-      storageWarningMsg = null;
-      ui.setStorageWarning(null);
+      storageWarningMsg = res.warning || null;
+      ui.setStorageWarning(storageWarningMsg);
+      history.flush();
       return true;
     }
 
-    function startNewTown(customSeed) {
+    async function startNewTown(customSeed) {
       if (activeSlotId && !autosavePausedForConflict && !autosaveStoppedForDeletion && !noSavedTowns) {
-        saveCurrentTown();
+        await saveCurrentTown();
       }
       const nextSeed = customSeed !== undefined ? customSeed : Math.floor(100000 + Math.random() * 899999);
       const nextSim = IdleTown.Simulation.createSimulation(nextSeed, null, { mode: 'settlement' });
-      const preferredSlot = customSeed !== undefined ? ('slot_seed_' + String(customSeed) + '_settlement') : undefined;
-      const res = storage.createAndSaveTown(nextSim, preferredSlot);
+      const preferredSlot = undefined;
+      const res = await storage.createAndSaveTown(nextSim, preferredSlot);
       if (!res.ok) {
         storageWarningMsg = res.message;
         ui.setStorageWarning(res.message);
@@ -31486,6 +31254,8 @@
       }
       sim = nextSim;
       activeSlotId = res.slotId;
+
+      history.attach(sim, activeSlotId);
       autosavePausedForConflict = false;
       autosaveStoppedForDeletion = false;
       noSavedTowns = false;
@@ -31504,7 +31274,7 @@
       return true;
     }
 
-    function switchToTown(slotId) {
+    async function switchToTown(slotId) {
       if (!slotId) return false;
       if (slotId === activeSlotId && !autosaveStoppedForDeletion && !noSavedTowns) {
         ui.closePanel();
@@ -31512,15 +31282,16 @@
         return true;
       }
       if (activeSlotId && !autosavePausedForConflict && !autosaveStoppedForDeletion && !noSavedTowns) {
-        saveCurrentTown();
+        await saveCurrentTown();
       }
-      const loaded = storage.loadTown(slotId);
+      const loaded = await storage.loadTown(slotId);
       if (!loaded) {
         if (ui.state.mode === 'towns') ui.renderPanel(sim, true);
         return false;
       }
       sim = IdleTown.Simulation.fromSave(loaded.snapshot);
       activeSlotId = loaded.slotId;
+      history.attach(sim, activeSlotId);
       autosavePausedForConflict = false;
       autosaveStoppedForDeletion = false;
       noSavedTowns = false;
@@ -31538,30 +31309,34 @@
       return true;
     }
 
-    function deleteTown(slotId) {
+    async function deleteTown(slotId) {
       if (!slotId) return { ok: false, reason: 'invalid' };
       const wasActive = slotId === activeSlotId;
-      const res = storage.deleteTown(slotId);
+      const res = await storage.deleteTown(slotId);
       if (!res.ok) {
         storageWarningMsg = res.message;
         ui.setStorageWarning(res.message);
         return res;
       }
+
+      history.forget(slotId);
+      if (wasActive) history.attach(null, null);
       storageWarningMsg = null;
       ui.setStorageWarning(null);
 
       if (wasActive) {
-        let loaded = res.nextActiveSlotId ? storage.loadTown(res.nextActiveSlotId) : null;
+        let loaded = res.nextActiveSlotId ? await storage.loadTown(res.nextActiveSlotId) : null;
         if (!loaded) {
           const remaining = storage.listTowns();
           for (let i = 0; i < remaining.length; i++) {
-            loaded = storage.loadTown(remaining[i].slotId);
+            loaded = await storage.loadTown(remaining[i].slotId);
             if (loaded) break;
           }
         }
         if (loaded) {
           sim = IdleTown.Simulation.fromSave(loaded.snapshot);
           activeSlotId = loaded.slotId;
+          history.attach(sim, activeSlotId);
           autosavePausedForConflict = false;
           autosaveStoppedForDeletion = false;
           noSavedTowns = false;
@@ -31609,8 +31384,13 @@
       renderer.camera.targetY = (b.y + b.h * 0.5) * atlas.TILE;
     }
 
+    let transition = Promise.resolve();
+    function queueTransition(action) { transition = transition.then(action).catch(function () { storageWarningMsg = 'Browser storage failed. Existing data remains intact.'; ui.setStorageWarning(storageWarningMsg); }); return transition; }
     const ui = IdleTown.UI.createUI({
       getSim: function () { return sim; },
+      getHistoryPage: function (slot, resident, before) { return history.page(slot, resident, before); },
+      getResidentSnapshot: function (slot, resident) { return storage.residentSnapshot(slot, resident); },
+      isResidentDataCurrent: function (slot, snapshotSim) { return slot === activeSlotId && sim === snapshotSim && !autosaveStoppedForDeletion && storage.hasTown(slot); },
       drawPortrait: atlas.drawResidentPortrait,
       listSavedTowns: function () { return storage.listTowns(); },
       getSavedTownsCount: function () { return storage.listTowns().length; },
@@ -31642,16 +31422,16 @@
         renderer.camera.targetZoom = Math.max(renderer.camera.targetZoom, 1.2);
       },
       onStartNewTown: function (customSeed) {
-        return startNewTown(customSeed);
+        return queueTransition(function () { return startNewTown(customSeed); });
       },
       onStartGrowingTown: function () {
-        return startNewTown();
+        return queueTransition(function () { return startNewTown(); });
       },
       onSwitchTown: function (slotId) {
-        return switchToTown(slotId);
+        return queueTransition(function () { return switchToTown(slotId); });
       },
       onDeleteTown: function (slotId) {
-        return deleteTown(slotId);
+        return queueTransition(function () { return deleteTown(slotId); });
       },
       onCenterLife: function () {
         renderer.fitTown(sim.town);
@@ -31664,32 +31444,46 @@
         ui.setAutoCamButton(false);
         renderer.zoomByStep(factor);
       },
-      onTabReload: function () {
+      onTabReload: function () { return queueTransition(async function () {
         if (!activeSlotId) return;
-        const loaded = storage.loadTown(activeSlotId);
+        const loaded = await storage.loadTown(activeSlotId);
         if (!loaded) return;
         sim = IdleTown.Simulation.fromSave(loaded.snapshot);
+        history.attach(sim, activeSlotId);
         autosavePausedForConflict = false;
         ui.setTabConflictBanner(false);
         renderer.resetTownCache();
         renderer.fitTown(sim.town);
         ui.updateHUD(sim, 0);
         if (ui.state.mode) ui.renderPanel(sim, false);
-      },
-      onTabTakeover: function () {
+      }); },
+      onTabTakeover: function () { return queueTransition(async function () {
         if (autosaveStoppedForDeletion || noSavedTowns || (activeSlotId && !storage.hasTown(activeSlotId))) {
           handleActiveTownDeletedExternally();
           return;
         }
-        autosavePausedForConflict = false;
-        ui.setTabConflictBanner(false);
-        saveCurrentTown({ forceTakeover: true, setActive: true });
-      }
+        const takeoverSim = sim, takeoverSlot = activeSlotId;
+        const saved = await saveCurrentTown({ forceTakeover: true, setActive: true });
+        if (saved && takeoverSim === sim && takeoverSlot === activeSlotId && !autosaveStoppedForDeletion) {
+          autosavePausedForConflict = false; history.attach(sim, activeSlotId); ui.setTabConflictBanner(false);
+        }
+      }); }
     });
 
+    const historyBanner = document.getElementById('history-banner');
+    const historyBannerText = document.getElementById('history-banner-text');
+    history.onStatus(function (status) {
+      const message = [status.loss, status.delivery].filter(Boolean).join(' ');
+      historyBannerText.textContent = message;
+      historyBanner.classList.toggle('hidden', !message);
+      document.getElementById('history-banner-clear').classList.toggle('hidden', !status.loss);
+    });
+    document.getElementById('history-banner-clear').addEventListener('click', history.clearLoss);
 
     storage.onExternalChange(function (evt) {
-      if (evt && evt.type === 'world_deleted') {
+      if (evt && evt.type === 'warning') { storageWarningMsg = evt.message; ui.setStorageWarning(evt.message); }
+      else if (evt && evt.type === 'world_deleted') {
+        history.forget(evt.slotId);
         if (ui.state.pendingDeleteSlotId === evt.slotId) {
           ui.closeDeleteConfirm();
         }
@@ -31706,6 +31500,7 @@
       } else if (evt && evt.type === 'world_changed' && evt.slotId === activeSlotId &&
           !autosaveStoppedForDeletion && evt.saveRevision > storage.getKnownRevision(activeSlotId)) {
         autosavePausedForConflict = true;
+        history.attach(null, null);
         ui.setTabConflictBanner(true, 'This town was updated in another tab. Autosave paused here so nothing is overwritten.', 'conflict');
       }
       ui.updateHUD(sim, 0);
@@ -32298,14 +32093,14 @@
       saveNow: function () {
         return saveCurrentTown();
       },
-      newTownWithSeed: function (s) {
-        startNewTown(s);
+      newTownWithSeed: function (s) { return queueTransition(async function () {
+        await startNewTown(s);
         renderer.render(sim, ui.state, performance.now() / 1000, 0.016);
         return sim.state.seed;
-      },
-      startNewTown: startNewTown,
-      switchToTown: switchToTown,
-      deleteTown: deleteTown,
+      }); },
+      startNewTown: function (seed) { return queueTransition(function () { return startNewTown(seed); }); },
+      switchToTown: function (slot) { return queueTransition(function () { return switchToTown(slot); }); },
+      deleteTown: function (slot) { return queueTransition(function () { return deleteTown(slot); }); },
       listSavedTowns: function () { return storage.listTowns(); },
       getStorageStatus: function () {
         return {
@@ -32355,9 +32150,10 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootstrap);
+    document.addEventListener('DOMContentLoaded', function () { bootstrap().catch(showBootFailure); });
   } else {
-    bootstrap();
+    bootstrap().catch(showBootFailure);
   }
+  function showBootFailure() { const banner = document.getElementById('storage-banner'); if (banner) { banner.classList.remove('hidden'); banner.textContent = 'Browser storage could not be opened. Existing data remains intact. Close older tabs and reload.'; } else { document.body.insertAdjacentText('afterbegin', 'Browser storage could not be opened. Existing data remains intact. Close older tabs and reload.'); } }
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 ;

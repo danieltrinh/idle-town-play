@@ -1829,4 +1829,12 @@ html, body {
   }
 }
 
+.resident-data-dialog { box-sizing: border-box; width: min(94vw, 680px); max-height: 88dvh; overflow: auto; border: 1px solid #9d8c6d; border-radius: 16px; background: #fffaf0; color: #332b23; padding: 1rem; }
+.resident-data-dialog::backdrop { background: rgba(20, 20, 20, .65); }
+.resident-data-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: sticky; top: 0; background: #fffaf0; }
+.resident-data-dialog h2 { font-size: 1.2rem; }
+.resident-data-dialog h3 { margin-bottom: .3rem; }
+.resident-data-dialog p { overflow-wrap: anywhere; line-height: 1.45; }
+.resident-data-dialog button { min-height: 44px; padding: .5rem .8rem; }
+
 .release-link { text-decoration: none; display: inline-flex; align-items: center; }
