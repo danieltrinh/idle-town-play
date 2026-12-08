@@ -380,6 +380,27 @@
       palette: { roof: '#5d636e', wall: '#d6c6b2', trim: '#8a5536' },
       names: ['Anvil & Wrench Works', 'Cedar Repair Shop', 'Main St. Hardware']
     },
+    factory: {
+      type: 'factory', label: 'Goods Workshop', enterable: true,
+      roleDescription: 'A small workshop produces household goods and offers skilled local jobs.',
+      size: { w: 4, h: 3 }, openHour: 8, closeHour: 18, maxVisualOccupants: 5,
+      category: 'industrial', palette: { roof: '#626875', wall: '#c5b9a9', trim: '#6f5543' },
+      names: ['Town Goods Works', 'Cedar Makers', 'Trailhead Fabrication']
+    },
+    quiet_shed: {
+      type: 'quiet_shed', label: 'Quiet Shed', enterable: false,
+      roleDescription: 'A tucked-away shed known as a quiet spot on the town map.',
+      size: { w: 3, h: 2 }, openHour: 0, closeHour: 24, maxVisualOccupants: 0,
+      category: 'civic', palette: { roof: '#567252', wall: '#9e866b', trim: '#594638' },
+      names: ['Quiet Shed']
+    },
+    custody_center: {
+      type: 'custody_center', label: 'Community Review Center', enterable: true,
+      roleDescription: 'A quiet place for brief review, support and a return to community life.',
+      size: { w: 4, h: 3 }, openHour: 0, closeHour: 24, maxVisualOccupants: 3,
+      category: 'civic', palette: { roof: '#49545e', wall: '#8f4a3c', trim: '#cfc2ae' },
+      names: ['Community Review Center']
+    },
     dealership: {
       type: 'dealership',
       label: 'Car Dealership',
@@ -4681,6 +4702,7 @@
     school: 'Teacher',
     library: 'Librarian',
     workshop: 'Mechanic',
+    factory: 'Mechanic',
     cinema: 'Host',
     college: 'Professor',
     bank: 'Teller',
@@ -4697,6 +4719,7 @@
     garden: { work: 145, fundCost: 24, label: 'Community Garden' },
     library: { work: 170, fundCost: 34, label: 'Library' },
     workshop: { work: 170, fundCost: 34, label: 'Workshop' },
+    factory: { work: 200, fundCost: 46, label: 'Goods Workshop' },
     clinic: { work: 190, fundCost: 38, label: 'Clinic' },
     school: { work: 195, fundCost: 40, label: 'Adult Learning Academy' },
     diner: { work: 175, fundCost: 36, label: 'Diner' },
@@ -4706,6 +4729,8 @@
     office: { work: 205, fundCost: 42, label: 'Offices' },
     cinema: { work: 210, fundCost: 44, label: 'Cinema' },
     college: { work: 230, fundCost: 50, label: 'College' },
+    quiet_shed: { work: 75, fundCost: 12, label: 'Quiet Shed' },
+    custody_center: { work: 100, fundCost: 20, label: 'Community Review Center' },
     dealership: { work: 175, fundCost: 38, label: 'Car Dealership' }
   };
 
@@ -4889,6 +4914,7 @@
     const phrase = (town && town.foundingPhrase) ? town.foundingPhrase : 'on open meadow';
     return {
       enabled: true,
+      foundingAdults: founders.length,
       townFund: 180,
       charterStyle,
       decisionCooldown: 14,
@@ -4921,7 +4947,7 @@
           timeStr: '07:45',
           kind: 'founding',
           text: founders.length + ' adult founders pitched camp ' + phrase + ' to build ' + town.name + '.',
-          why: 'Two builders and three settlers arrived with trail rations, two cottages, and an open charter.',
+          why: founders.length === 5 ? 'Two builders and three settlers arrived with trail rations, two cottages, and an open charter.' : founders.length + ' adults arrived with starter homes, supplies, and an open charter.',
           focus: town.buildings[1] ? { type: 'building', id: town.buildings[1].id } : null
         }
       ]
@@ -4999,6 +5025,12 @@
       }
     }
     return minDist;
+  }
+
+  function zoningPenalty(x, y, oppositeUses) {
+    let nearest = Infinity;
+    for (const other of oppositeUses) nearest = Math.min(nearest, Math.hypot(x - other.x, y - other.y));
+    return Math.max(0, 18 - nearest) * 4;
   }
 
   function buildCandidateLots(sim, w, h, typeKey, reachableMask, protectedTiles) {
@@ -5166,6 +5198,13 @@
       }
     }
 
+    // A soft buffer favors separation from the opposite use while preserving
+    // valid fallback lots and existing frontage/terrain checks. Distances are
+    // measured against pre-collected building centers, not per-tick animation.
+    const zoningOpposites = bList.filter(function (b) {
+      return typeKey === 'factory' ? !!HOUSING_CAPACITY[b.type] : isHousing && b.type === 'factory';
+    }).map(function (b) { return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; });
+
     // Score lots by cohesion + distinct world expansion pattern + outlying neighborhood emergence
     for (let i = 0; i < lots.length; i++) {
       const lot = lots[i];
@@ -5179,6 +5218,13 @@
         ? Math.min(rawCentroidDist, 24) + Math.max(0, rawCentroidDist - 24) * 0.18
         : rawCentroidDist;
       let score = lot.tier * 14 + centroidDrag + distCenter * (wantMoreOutlying ? 0.12 : 0.25);
+      if (zoningOpposites.length) {
+        score += zoningPenalty(lx, ly, zoningOpposites);
+      }
+      if (typeKey === 'factory') score += lot.road ? -5 : 6;
+      // A mild preference for quieter trailside or side-street lots; normal
+      // reachability and road connectors remain hard constraints.
+      if (typeKey === 'quiet_shed') score += lot.tag === 'trail' ? -12 : lot.tag === 'main' ? 12 : -3;
       if (lot.plan) score += lot.plan.road.length * 0.6 + (lot.plan.local ? 0 : 3);
       else if (lot.road) score += lot.tag === 'main' ? 9 : -14;
       if (otherBranches.length) {
@@ -5487,7 +5533,7 @@
       };
     }
 
-    if (['grocery', 'bakery', 'diner', 'cafe', 'workshop', 'town_hall', 'office', 'bank', 'college'].indexOf(b.type) !== -1) {
+    if (['grocery', 'bakery', 'diner', 'cafe', 'workshop', 'factory', 'town_hall', 'office', 'bank', 'college'].indexOf(b.type) !== -1) {
       sim.town.deliveryStops.push({
         buildingId: b.id,
         type: b.type,
@@ -5858,7 +5904,9 @@
 
     const candidates = [];
     const jobSites = activeSites.filter(b => requiresStaff(b.type)).length;
-    const allowCommercial = pop < MAX_POPULATION - 1 && unstaffed.length + (stage ? jobSites : 0) < (stage ? 1 : 2);
+    const localSettlers = sim.residents.filter(function (r) { return r.role === 'Settler'; }).length;
+    const scaledStartStaff = st.foundingAdults > 5 && localSettlers > unstaffed.length + jobSites;
+    const allowCommercial = (pop < MAX_POPULATION - 1 || scaledStartStaff) && unstaffed.length + (stage ? jobSites : 0) < (stage ? 1 : 2);
     function addCand(type, score, reason) {
       const spec = BUILD_SPEC[type];
       if (!spec || st.townFund < spec.fundCost) return;
@@ -5967,6 +6015,10 @@
         24 + st.totalBuilt * 7 + practicalCount * 9 + (style === 'craft' ? 18 : 0),
         'Raising a Repair Workshop to supply tools and speed up future builds'
       );
+    }
+
+    if (countOf('factory') === 0 && pop >= 16 && hasOperational('workshop')) {
+      addCand('factory', 22 + pop * 1.2 + practicalCount * 3, 'Local makers need space to produce household goods and offer skilled work');
     }
 
     // Clinic (emerges when unmet health events occur or settlement reaches 8+ adults after starter basics)
@@ -6521,6 +6573,7 @@
     BUILD_SPEC,
     MAX_POPULATION,
     getNeighborhoodName,
+    zoningPenalty,
     scoreHomeForResident,
     chooseHomeForResident,
     createInitialState,
@@ -9111,6 +9164,7 @@
   const IMPORTANCE_TIE_BAND = 4;
   const MILESTONE_MIN_IMPORTANCE = 50;
   const MILESTONE_KINDS = {
+    community: true,
     relationship: true,
     career: true,
     achievement: true,
@@ -14715,6 +14769,205 @@
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 ;
 
+// src/civic.js
+(function (global) {
+  'use strict';
+  const IdleTown = global.IdleTown = global.IdleTown || {};
+  const INTERVAL = 720, COOLDOWN = 7 * 1440;
+  const routeValidation = new WeakMap();
+  function createState(saved) {
+    return saved ? JSON.parse(JSON.stringify(saved)) : { timer: 0, cooldown: 0, active: null, completed: 0, drawCount: 0 };
+  }
+  function story(sim, text, resident) {
+    sim.addChronicle(text, 'town');
+    const st = sim.state.settlement;
+    if (st && st.enabled) {
+      st.milestones.unshift({ id: 'ms_' + sim.state.nextEventId++, day: sim.state.clock.day, timeStr: sim.formatTime(), kind: 'civic', text, why: 'Neighbors and local support helped resolve a community concern.', focus: resident ? { type: 'resident', id: resident.id } : null });
+      if (st.milestones.length > 40) st.milestones.length = 40;
+    }
+  }
+  function startCase(sim, resident, kind, seededRng) {
+    const civic = sim.state.civic;
+    if (!resident || civic.active) return false;
+    const rng = seededRng || IdleTown.RNG.createRNG((sim.state.seed ^ Math.imul((civic.drawCount || 0) + 1, 0x9e3779b1)) >>> 0);
+    const witnesses = sim.residents.filter(function (r) { return r.id !== resident.id; });
+    const witness = witnesses.length ? rng.pick(witnesses) : null;
+    const sites = sim.nature && sim.nature.getSites ? sim.nature.getSites() : [];
+    const site = sites.length ? rng.pick(sites) : null;
+    // Plan once per case, then only when the street topology changes.
+    const Streets = IdleTown.Streets;
+    const buildings = sim.town && sim.town.buildings || [];
+    const fronts = [];
+    if (!Streets) return false;
+    for (let i = 0; i < buildings.length && fronts.length < 4; i++) {
+      const front = Streets.getBuildingFrontage(sim.town, buildings[i]);
+      if (front && !fronts.some(p => p.x === front.x && p.y === front.y)) fronts.push(front);
+    }
+    let route = null;
+    for (let i = 0; i < fronts.length && !route; i++) {
+      for (let j = i + 1; j < fronts.length; j++) {
+        const candidate = Streets.findVehicleRoute(sim.town, fronts[i], fronts[j]);
+        if (candidate && candidate.length >= 2 && candidate.length <= 128) { route = candidate; break; }
+      }
+    }
+    if (!route) return false;
+    let place = (sim.buildingsByType.custody_center || [])[0];
+    if (!place && IdleTown.Settlement) {
+      place = IdleTown.Settlement.siteNewBuilding(sim, 'custody_center', 'A quiet place for community review and support');
+    }
+    if (!place) return false;
+    const patrol = { route, progress: 0, gridVersion: sim.town.gridVersion || 1,
+      x: route[0].x, y: route[0].y, dir: 'right' };
+    civic.active = { residentId: resident.id, witnessId: witness && witness.id, kind: kind === 'theft' ? 'theft' : 'litter', phase: 'reported', remaining: 120, hideout: site ? { x: site.x, y: site.y, name: site.name || 'quiet spot' } : null, patrol, custodyPlaceId: place.id, custodyPlaceName: place.name, supportPlaceId: place.id, supportPlaceName: place.name };
+    civic.cooldown = COOLDOWN;
+    story(sim, 'Neighbors reported a minor ' + civic.active.kind + ' concern. The town is checking in.', resident);
+    if (witness) sim.pushMemory(witness, 'Helped bring a community concern to the town’s attention.', { tag: 'daily', valence: 1 });
+    return true;
+  }
+  function inTransit(resident) {
+    return resident.state === 'driving' || resident.state === 'waiting_bus' || resident.state === 'riding_bus' || resident.carTrip || resident.boatTrip;
+  }
+  function finish(sim, resident, current) {
+    const outcome = current.participated ? 'Took part in cleanup and received support from neighbors.' : 'Received support from neighbors and returned to daily life.';
+    sim.pushMemory(resident, outcome, { tag: 'daily', valence: 2 });
+    sim.recordLifeMilestone(resident, { kind: 'community', subtype: 'supported_reentry', importance: 65, title: 'A Supported Return', summary: outcome, dedupeKey: 'civic:' + sim.state.nextEventId });
+    story(sim, resident.firstName + (current.participated ? ' completed community cleanup' : ' received community support') + ' and returned to daily life.', resident);
+    sim.state.civic.active = null;
+    sim.state.civic.completed = Math.min(999, sim.state.civic.completed + 1);
+  }
+  function movePatrol(sim, current, elapsed) {
+    const p = current.patrol, streets = IdleTown.Streets;
+    // Old saves had a static pin, so they cannot safely supply a route.
+    if (!p || !Array.isArray(p.route) || p.route.length < 2 || p.route.length > 128 || !streets) return false;
+    const version = sim.town.gridVersion || 1;
+    const cached = routeValidation.get(current);
+    if (!cached || cached.town !== sim.town || cached.patrol !== p || cached.version !== version) {
+      const valid = p.route.every((pt, i) => pt && Number.isInteger(pt.x) && Number.isInteger(pt.y) &&
+        streets.isDrivable(sim.town, pt.x, pt.y) && (i === 0 ||
+        Math.abs(pt.x - p.route[i - 1].x) + Math.abs(pt.y - p.route[i - 1].y) === 1));
+      routeValidation.set(current, { town: sim.town, patrol: p, version, valid });
+      if (!valid) return false;
+      p.gridVersion = version;
+    } else if (!cached.valid) return false;
+    const last = p.route.length - 1, period = last * 2;
+    p.progress = ((Math.max(0, Number.isFinite(p.progress) ? p.progress : 0) + elapsed * 0.16) % period);
+    const position = p.progress <= last ? p.progress : period - p.progress;
+    const a = Math.floor(position), b = Math.min(last, a + 1), fraction = position - a;
+    const from = p.route[a], to = p.route[b];
+    p.x = from.x + (to.x - from.x) * fraction; p.y = from.y + (to.y - from.y) * fraction;
+    const forward = p.progress < last;
+    const near = forward ? p.route[Math.min(last, a + 1)] : p.route[Math.max(0, Math.ceil(position) - 1)];
+    const dx = near.x - p.x, dy = near.y - p.y;
+    if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    return true;
+  }
+  function advanceCase(sim, elapsed) {
+    const civic = sim.state.civic, current = civic.active;
+    if (!current) return;
+    const resident = sim.residentById[current.residentId];
+    if (!resident) { civic.active = null; return; }
+    if (!movePatrol(sim, current, elapsed)) { finish(sim, resident, current); return; }
+    const shed = current.shedId && sim.buildingById[current.shedId];
+    if (shed && !(shed.construction && shed.construction.active) && (!current.hideout || current.hideout.buildingId !== shed.id)) {
+      current.hideout = { x: shed.x + Math.floor(shed.w / 2), y: shed.y + Math.floor(shed.h / 2), name: shed.name, buildingId: shed.id };
+      story(sim, 'Neighbors identified ' + shed.name + ' as a quiet place on the town map.', resident);
+    }
+    const responder = current.responderId && sim.residentById[current.responderId];
+    if (responder && !current.responderArrived && responder.currentPlaceId === current.custodyPlaceId && responder.state === 'activity') {
+      current.responderArrived = true;
+      sim.pushMemory(responder, 'Helped with a community review at the support center.', { tag: 'daily', valence: 1 });
+      story(sim, responder.firstName + ' joined the community review at ' + (current.custodyPlaceName || 'the review center') + '.', responder);
+    }
+    if (current.phase === 'reported') {
+      current.remaining -= elapsed;
+      if (current.remaining > 0) return;
+      current.phase = 'awaiting_review'; current.wait = 0;
+    }
+    if (current.phase === 'awaiting_review') {
+      current.wait = (current.wait || 0) + elapsed;
+      const place = sim.buildingById[current.custodyPlaceId || current.supportPlaceId];
+      if (!place || current.wait > 4320) { finish(sim, resident, current); return; }
+      if (place.construction && place.construction.active) return;
+      if (!current.responderAttempted) {
+        current.responderAttempted = true;
+        // One available neighbor may volunteer. Never interrupt a vehicle,
+        // boat, construction shift, or ordinary work shift.
+        const volunteer = sim.residents.find(r => r.id !== resident.id && r.state === 'activity' && !inTransit(r) && r.role !== 'Builder' && !(r.pendingActionOpts && (r.pendingActionOpts.isWorkShift || r.pendingActionOpts.isBuildShift)));
+        if (volunteer && sim.assignDestination(volunteer, place, 'Helping with community review', 'Offering support to a neighbor', 120, { indoors: true })) {
+          current.responderId = volunteer.id; current.responderName = volunteer.name;
+        }
+      }
+      if (resident.currentPlaceId === place.id && resident.state === 'activity') {
+        // Attempt once, after review-center travel, so the optional shed never
+        // delays construction or access to the actual review destination.
+        if (!current.shedAttempted) {
+          current.shedAttempted = true;
+          const existing = (sim.buildingsByType.quiet_shed || [])[0];
+          const shed = existing || (IdleTown.Settlement && IdleTown.Settlement.siteNewBuilding(sim, 'quiet_shed', 'A tucked-away place for the community to find and care for'));
+          if (shed) current.shedId = shed.id;
+        }
+        current.phase = 'detention'; current.remaining = 90;
+        sim.pushMemory(resident, 'Met briefly with town support after a community concern.', { tag: 'daily', valence: -2 });
+        story(sim, resident.firstName + ' entered a brief detention for a town review and support.', resident);
+        resident.path = []; resident.currentActivity = 'Brief town review'; resident.currentReason = 'A short detention and community check-in';
+      } else if (!inTransit(resident) && !(resident.state === 'walking' && resident.targetPlaceId === place.id)) {
+        if (!sim.assignDestination(resident, place, 'Brief town review', 'Going to a community review', 90, { indoors: true })) finish(sim, resident, current);
+      }
+      return;
+    }
+    if (current.phase === 'detention') {
+      // Legacy saves may have detention away from the destination; do not freeze them.
+      if (resident.currentPlaceId !== (current.custodyPlaceId || current.supportPlaceId) || inTransit(resident)) { finish(sim, resident, current); return; }
+      current.remaining -= elapsed;
+      if (current.remaining > 0) return;
+      current.phase = 'reentry'; current.remaining = 180;
+      resident.needs.mood = Math.min(100, resident.needs.mood + 8);
+      resident.needs.energy = Math.min(100, resident.needs.energy + 5);
+      story(sim, resident.firstName + ' began a supported return to the community.', resident);
+      const place = (sim.buildingsByType.garden || [])[0] || (sim.buildingsByType.supply_camp || [])[0];
+      current.cleanupPlaceId = place && place.id; current.supportPlaceId = place && place.id; current.supportPlaceName = place && place.name; current.wait = 0; current.participated = false; current.assignedReentry = false;
+    }
+    if (current.phase === 'reentry') {
+      current.wait = (current.wait || 0) + elapsed;
+      const place = sim.buildingById[current.supportPlaceId];
+      if (!current.assignedReentry && place && !inTransit(resident)) {
+        current.assignedReentry = sim.assignDestination(resident, place, 'Helping with community cleanup', 'Taking part in a supportive return', 180, { indoors: !!place.enterable });
+      }
+      if (resident.currentPlaceId === current.supportPlaceId && resident.state === 'activity') {
+        current.participated = true; current.remaining -= elapsed;
+      }
+      if (current.wait >= 720 || current.remaining <= 0) finish(sim, resident, current);
+    }
+  }
+  function step(sim, dt) {
+    const civic = sim.state.civic;
+    civic.cooldown = Math.max(0, civic.cooldown - dt);
+    if (civic.active) { advanceCase(sim, dt); return; }
+    civic.timer += dt;
+    if (civic.timer < INTERVAL) return;
+    civic.timer %= INTERVAL;
+    if (civic.cooldown > 0 || !sim.residents.length) return;
+    civic.drawCount = (civic.drawCount || 0) + 1;
+    const rng = IdleTown.RNG.createRNG((sim.state.seed ^ Math.imul(civic.drawCount, 0x9e3779b1)) >>> 0);
+    if (!rng.chance(0.015)) return;
+    // A single town-level draw; modest weights reflect hardship and opportunity.
+    const resident = rng.weightedPick(sim.residents, function (r) {
+      const mood = r.needs && r.needs.mood || 0;
+      const curiosity = r.traits && r.traits.curiosity || 0.5;
+      const opportunity = r.indoors ? 0 : 0.1;
+      return 1 + Math.max(0, 50 - (r.cash || 0)) / 150 + Math.max(0, 50 - mood) / 200 + curiosity * 0.1 + opportunity;
+    });
+    startCase(sim, resident, rng.chance(0.35) ? 'theft' : 'litter', rng);
+  }
+  // Also used on the first rendered frame: legacy or corrupt markers stay hidden
+  // until the simulation can safely resolve their cases.
+  function visiblePatrol(sim, current) {
+    return current && movePatrol(sim, current, 0) ? current.patrol : null;
+  }
+  IdleTown.Civic = { createState, startCase, step, visiblePatrol };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+;
+
 // src/simulation.js
 (function (global) {
   'use strict';
@@ -14778,7 +15031,7 @@
       spentToday: r.spentToday || 0,
       studyProgress: r.studyProgress || 0,
       helpedCount: r.helpedCount || 0,
-      consequences: Array.isArray(r.consequences) ? r.consequences.map(function (c) { return Object.assign({}, c); }) : [],
+      consequences: Array.isArray(r.consequences) ? r.consequences.map(function (c) { const copy = Object.assign({}, c); if (!copy.meta) copy.meta = {}; return copy; }) : [],
       pendingActionOpts: r.pendingActionOpts ? Object.assign({}, r.pendingActionOpts) : null,
       traits: Object.assign({ frugality: 0.5, altruism: 0.6 }, r.traits),
       quirks: Array.isArray(r.quirks) ? r.quirks.slice() : [],
@@ -14968,7 +15221,7 @@
     if (savedSnapshot && Array.isArray(savedSnapshot.residents)) {
       residents = savedSnapshot.residents.map(normalizeRestoredResident);
     } else if (townMode === 'settlement') {
-      residents = buildFounderResidents(rng, town, residential, buildingsByType);
+      residents = buildFounderResidents(rng, town, residential, buildingsByType, options && options.startingAdults);
     } else {
       residents = buildInitialResidents(rng, town, residential, buildingsByType);
     }
@@ -15066,7 +15319,7 @@
             day: 1,
             timeStr: formatTime(clock.minutes),
             text: townMode === 'settlement'
-              ? 'Day 1 dawns over ' + town.name + '. Five adult founders pitch camp along the open meadow trailhead.'
+              ? 'Day 1 dawns over ' + town.name + '. ' + (residents.length === 5 ? 'Five' : residents.length) + ' adult founders pitch camp along the open meadow trailhead.'
               : 'Morning settles over ' + town.name + '. Shops, offices, and college halls open along the avenue.',
             category: 'town'
           }
@@ -15082,6 +15335,7 @@
       townMode,
       town,
       settlement,
+      civic: IdleTown.Civic ? IdleTown.Civic.createState(savedSnapshot && savedSnapshot.civic) : null,
       clock,
       date: Calendar.dateForDay(clock.day),
       weather,
@@ -16598,6 +16852,7 @@
       }
 
       checkTownRituals();
+      if (IdleTown.Civic && state.civic) IdleTown.Civic.step(simApi, dtMin);
       if (IdleTown.Settlement && state.settlement && state.settlement.enabled) IdleTown.Settlement.step(simApi, dtMin);
       if (IdleTown.Garden && IdleTown.Garden.stepTown) IdleTown.Garden.stepTown(simApi, dtMin);
       if (IdleTown.Life) IdleTown.Life.stepTown(simApi, dtMin);
@@ -16608,6 +16863,12 @@
       // Update each resident
       for (let i = 0; i < residents.length; i++) {
         const r = residents[i];
+        const civicCase = state.civic && state.civic.active;
+        if (civicCase && civicCase.residentId === r.id && civicCase.phase === 'detention') {
+          r.path = []; r.state = 'activity'; r.currentActivity = 'Brief town review';
+          r.currentReason = 'A short detention and community check-in';
+          continue;
+        }
         if (r.chatCooldown > 0) r.chatCooldown = Math.max(0, r.chatCooldown - dtMin);
         if (r.bubble) {
           r.bubble.timer -= dtMin;
@@ -17000,6 +17261,9 @@
               if (IdleTown.Settlement && state.settlement && state.settlement.enabled) {
                 IdleTown.Settlement.addTownFund(simApi, 4);
               }
+              if (!assembled && r.workType === 'factory' && state.economy.shops.supply_camp) {
+                restockShop('supply_camp', 2);
+              }
               if (!assembled && r.workType && state.economy.shops[r.workType]) {
                 const shopCfg = Data.ECONOMY_CONFIG.shops[r.workType];
                 const restockAmt = state.economy.shortageActive ? 2 : (shopCfg ? shopCfg.restockPerWork : 4);
@@ -17204,6 +17468,7 @@
           return copy;
         })(),
         settlement: isSettlement ? JSON.parse(JSON.stringify(state.settlement)) : null,
+        civic: state.civic ? JSON.parse(JSON.stringify(state.civic)) : null,
         nextEventId: state.nextEventId,
         nextRecordSeq: state.nextRecordSeq,
         simTick: state.simTick,
@@ -17325,6 +17590,12 @@
               ...(r.trailWalk ? { trailWalk: Object.assign({}, r.trailWalk) } : {}),
               ...(r.wildSeed ? { wildSeed: Object.assign({}, r.wildSeed) } : {}),
               ...(r.harvestCount ? { harvestCount: r.harvestCount } : {}),
+              // Empty consequence metadata is reconstructed on load.
+              consequences: (r.consequences || []).map(function (entry) {
+                const copy = Object.assign({}, entry);
+                if (copy.meta && Object.keys(copy.meta).length === 0) delete copy.meta;
+                return copy;
+              }),
               actionLog: (r.actionLog || []).slice(0, maxLog),
               memories: (r.memories || []).slice(0, maxMem).map(function (m) {
                 const cm = { day: m.day, timeStr: m.timeStr, text: m.text, tag: m.tag };
@@ -17357,6 +17628,8 @@
               life: clonedLife
             });
             delete outRes.lastWildDay;
+            // A missing bubble restores as null; omit the redundant null on disk.
+            if (!outRes.bubble) delete outRes.bubble;
             return outRes;
           }
           return Object.assign({}, r, {
@@ -17454,6 +17727,44 @@
       serialize
     };
 
+    // Large starts use the normal validated lot and connector path. The original
+    // five-person town is left untouched; generated lots persist in dynamicTown.
+    if (!savedSnapshot && townMode === 'settlement' && residents.length > 5) {
+      const settlement = state.settlement;
+      const startingFund = settlement.townFund;
+      settlement.townFund = 100000;
+      let beds = residential.length * 3;
+      while (beds < residents.length) {
+        const building = IdleTown.Settlement.siteNewBuilding(simApi, 'apartments', 'Founding households need homes');
+        if (!building) throw new Error('Could not place enough reachable starter homes for this seed');
+        IdleTown.Settlement.completeConstruction(simApi, building);
+        beds += 6;
+      }
+      // A few completed services let larger communities begin without eliminating
+      // subsequent demand for new neighborhoods and amenities.
+      const services = residents.length >= 30 ? ['grocery', 'bakery', 'workshop'] : residents.length >= 12 ? ['grocery'] : [];
+      services.forEach(function (type) {
+        const building = IdleTown.Settlement.siteNewBuilding(simApi, type, 'Founding community service');
+        if (building) IdleTown.Settlement.completeConstruction(simApi, building);
+      });
+      settlement.townFund = startingFund + residents.length * 3;
+      const homes = (buildingsByType.home || []).concat(buildingsByType.apartments || []);
+      let residentIndex = 0;
+      homes.forEach(function (home) {
+        const capacity = IdleTown.Settlement.HOUSING_CAPACITY[home.type] || 0;
+        for (let i = 0; i < capacity && residentIndex < residents.length; i++) {
+          const resident = residents[residentIndex++];
+          resident.homeId = home.id; resident.currentPlaceId = home.id; resident.targetPlaceId = home.id;
+          resident.x = home.doorTile.x; resident.y = home.doorTile.y;
+          resident.memories[0].placeId = home.id;
+          resident.lifeHistory[0].placeId = home.id; resident.lifeHistory[0].placeName = home.name;
+          resident.lifeHistory[0].context = 'Settled into ' + home.name + ' to build ' + town.name + ' from open ground.';
+        }
+      });
+      const campStock = state.economy.shops.supply_camp;
+      if (campStock) { campStock.maxStock = Math.max(campStock.maxStock, residents.length * 2); campStock.stock = campStock.maxStock; }
+    }
+
     // Initialize starting morning behavior if fresh town
     if (!savedSnapshot) {
       if (IdleTown.Life) IdleTown.Life.initTown(simApi);
@@ -17475,7 +17786,7 @@
     return simApi;
   }
 
-  function buildFounderResidents(rng, town, residential, buildingsByType) {
+  function buildFounderResidents(rng, town, residential, buildingsByType, requestedCount) {
     const Data = IdleTown.Data;
     const templates = Data.FOUNDER_ROLE_TEMPLATES || [];
     const firstNames = rng.shuffle(Data.FIRST_NAMES);
@@ -17484,10 +17795,11 @@
     const camp = (buildingsByType.supply_camp || [])[0] || homes[0];
     const list = [];
 
-    for (let i = 0; i < templates.length; i++) {
-      const tmpl = templates[i];
+    const count = Number.isInteger(requestedCount) && requestedCount >= 5 && requestedCount <= 75 ? requestedCount : 5;
+    for (let i = 0; i < count; i++) {
+      const tmpl = i < 5 ? templates[i] : templates[(i % 12 === 0 && i <= 48) ? 0 : 2 + (i % 3)];
       const firstName = firstNames[i % firstNames.length];
-      const lastName = lastNames[i % lastNames.length];
+      const lastName = lastNames[(i + Math.floor(i / firstNames.length)) % lastNames.length];
       const home = homes[i % homes.length];
 
       const traits = {
@@ -17594,7 +17906,7 @@
             dayOfSeason: 1,
             year: 1,
             title: 'Helped Found ' + town.name,
-            summary: 'Arrived with the original 5-person founding crew as ' + (/^[AEIOU]/i.test(tmpl.role) ? 'an ' : 'a ') + tmpl.role + '.',
+            summary: 'Arrived with the original ' + count + '-person founding crew as ' + (/^[AEIOU]/i.test(tmpl.role) ? 'an ' : 'a ') + tmpl.role + '.',
             context: 'Settled into ' + home.name + ' to build ' + town.name + ' from open ground.',
             placeId: home.id,
             placeName: home.name,
@@ -20298,6 +20610,23 @@
         drawCivicBuilding(ctx, gctx, b.type, north, pw, totalH, overhang, pal);
       } else if (b.type === 'clinic' || b.type === 'bank' || b.type === 'office') {
         drawServiceBusinessBuilding(ctx, gctx, b.type, north, pw, totalH, overhang, pal);
+      } else if (b.type === 'custody_center') {
+        drawCivicFacility(ctx, b.type, pw, totalH, north);
+        // Cached warm panes, aligned with the supplied facility art.
+        gctx.fillStyle = 'rgba(255, 211, 125, 0.42)';
+        const mx = Math.max(1, (pw * 0.08) | 0), bw = pw - mx * 2;
+        const by = Math.max(2, (totalH * 0.1) | 0) + ((totalH * 0.46) | 0);
+        const wh = totalH - Math.max(2, (totalH * 0.1) | 0) - ((totalH * 0.46) | 0) - 1;
+        const ww = Math.max(3, (bw * 0.17) | 0), wy = by + Math.max(2, (wh * 0.22) | 0), wg = Math.max(3, (wh * 0.42) | 0);
+        gctx.fillRect(mx + ((bw * 0.12) | 0), wy, ww, wg);
+        gctx.fillRect(mx + bw - ((bw * 0.12) | 0) - ww, wy, ww, wg);
+      } else if (b.type === 'quiet_shed') {
+        drawCivicFacility(ctx, b.type, pw, totalH, north);
+        // A soft reflected glow keeps the closed shed visible after dusk.
+        gctx.fillStyle = 'rgba(255, 211, 125, 0.16)';
+        gctx.fillRect((pw * 0.4) | 0, (totalH * 0.73) | 0, Math.max(2, (pw * 0.2) | 0), 2);
+      } else if (b.type === 'factory') {
+        drawFactorySprite(ctx, gctx, pw, totalH, north);
       } else if (b.type === 'diner' || b.type === 'cinema' || b.type === 'workshop' || b.type === 'dealership') {
         drawCommercialTradesBuilding(ctx, gctx, b.type, north, pw, totalH, overhang, pal);
       } else {
@@ -20306,6 +20635,109 @@
 
       buildingSprites[key] = { day: dayObj.canvas, glow: glowObj.canvas, overhang };
       return buildingSprites[key];
+    }
+
+    // Original civic facility artwork supplied by Google Antigravity.
+    function drawCivicFacility(ctx, type, w, h, north) {
+      const r = (x, y, rw, rh, c) => { ctx.fillStyle = c; ctx.fillRect(x | 0, y | 0, rw | 0, rh | 0); };
+      const s = Math.max;
+      if (type === "custody_center") {
+        const mx = s(1, (w * 0.08) | 0), my = s(2, (h * 0.1) | 0), bw = w - mx * 2, rh = (h * 0.46) | 0, wh = h - my - rh - 1, by = my + rh;
+        r(mx - 1, by + wh - 1, bw + 3, 3, "rgba(42,32,26,0.22)"); r(mx, by, bw, wh, "#8f4a3c");
+        r(mx, by, bw, 2, "#6b3329"); r(mx - 1, by + wh - 2, bw + 2, 2, "#cfc2ae");
+        for (let y = by + 3; y < by + wh - 2; y += 3) r(mx + 1, y, bw - 2, 1, "#7a3d31");
+        r(mx - 1, my, bw + 2, rh + 1, "#49545e"); r(mx + 1, my + 1, bw - 2, s(2, (rh * 0.28) | 0), "#5d6a75");
+        for (let y = my + 4; y < by; y += 3) r(mx, y, bw, 1, "#363f47");
+        r(mx - 1, by - 1, bw + 2, 2, "#cfc2ae"); r(mx + bw - s(3, (bw * 0.2) | 0), my - 2, s(3, (bw * 0.14) | 0), 4, "#9e907e");
+        const ww = s(3, (bw * 0.17) | 0), wy = by + s(2, (wh * 0.22) | 0), wg = s(3, (wh * 0.42) | 0);
+        for (const wx of [mx + ((bw * 0.12) | 0), mx + bw - ((bw * 0.12) | 0) - ww]) {
+          r(wx - 1, wy - 1, ww + 2, wg + 2, "#3b434a"); r(wx, wy, ww, wg, "#bfd1d4");
+          r(wx, wy, ww, 1, "#dce8e8"); r(wx + (ww >> 1), wy, 1, wg, "#49545e");
+        }
+        if (!north) {
+          const dw = s(4, (bw * 0.22) | 0), dx = mx + ((bw - dw) >> 1), dh = s(5, (wh * 0.68) | 0);
+          r(dx - 1, by + wh - dh - 1, dw + 2, dh + 1, "#9e907e"); r(dx, by + wh - dh, dw, dh, "#464d54");
+          r(dx + 1, by + wh - dh + 1, dw - 2, 2, "#bfd1d4");
+        }
+        return;
+      }
+      const sx = s(2, (w * 0.15) | 0), sw = w - sx * 2, sy = s(2, (h * 0.14) | 0), rh = (h * 0.42) | 0, wh = h - sy - rh - 2, by = sy + rh;
+      r(sx - 1, by + wh - 1, sw + 4, 4, "rgba(42,32,26,0.22)"); r(sx, by, sw, wh, "#9e866b");
+      for (let x = sx + 3; x < sx + sw - 1; x += 3) r(x, by, 1, wh, "#826b54");
+      r(sx, by, sw, 2, "#6e5844"); r(sx - 2, sy + 2, sw + 4, rh, "#567252");
+      r(sx - 1, sy, sw + 2, s(2, (rh * 0.4) | 0), "#6d8a64");
+      for (let x = sx; x < sx + sw; x += 3) r(x, sy + 2, 1, rh - 1, "#3f573d");
+      r(sx - 2, by + 1, sw + 4, 1, "#364a34");
+      if (!north) {
+        const dw = s(4, (sw * 0.34) | 0), dx = sx + ((sw - dw) >> 1), dh = s(5, (wh * 0.78) | 0);
+        r(dx - 1, by + wh - dh - 1, dw + 2, dh + 1, "#594638"); r(dx, by + wh - dh, dw, dh, "#b89f82");
+        r(dx + 1, by + wh - (dh >> 1), dw - 2, 1, "#826b54");
+      }
+    }
+
+
+    // Original Idle Town factory art generated with Antigravity Gemini Neon.
+    function drawFactorySprite(ctx, gctx, w, h, north) {
+      const W = w | 0, H = h | 0;
+      if (W < 8 || H < 8) return;
+      const r = (x, y, rw, rh, c) => { ctx.fillStyle = c; ctx.fillRect(x | 0, y | 0, rw | 0, rh | 0); };
+      const p = (pts, c) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) i ? ctx.lineTo(pts[i][0] | 0, pts[i][1] | 0) : ctx.moveTo(pts[i][0] | 0, pts[i][1] | 0);
+        ctx.closePath();
+        ctx.fill();
+      };
+      const m = Math.max(1, (W / 24) | 0), bw = W - m * 2;
+      const baseH = Math.max(2, (H * 0.06) | 0), wallY = (H * 0.44) | 0, wallH = H - wallY - baseH - 1;
+      const roofY = m + Math.max(2, (H * 0.1) | 0), backY = Math.max(1, roofY - Math.max(2, (H * 0.06) | 0));
+      r(m, H - baseH, bw, baseH, 'rgba(28,22,20,0.28)');
+      r(m, wallY, bw, wallH, '#9e4a3d');
+      for (let y = wallY + 2; y < wallY + wallH - baseH; y += 3) {
+        for (let x = m + ((y & 1) ? 1 : 4); x < m + bw - 3; x += 6) r(x, y, 3, 1, (x + y) & 2 ? '#b55d4e' : '#7c362c');
+      }
+      r(m, wallY, bw, 2, '#632a23');
+      r(m, wallY + wallH - baseH, bw, baseH, '#cfc0a3');
+      r(m, wallY + wallH - baseH, bw, 1, '#e9dec7');
+      const teeth = Math.max(2, Math.round(bw / 16)), tw = bw / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const x0 = m + i * tw, x1 = m + (i + 1) * tw, px = north ? x0 + tw * 0.72 : x0 + tw * 0.28;
+        const s0 = north ? x1 : x0, g1 = north ? x0 : x1, sIn = s0 + (north ? -1 : 1), pIn = px + (north ? 1 : -1);
+        p([[s0, roofY + 2], [px, backY], [px, wallY], [s0, wallY]], '#2c474d');
+        p([[sIn, Math.min(wallY - 2, roofY + 3)], [pIn, backY + 1], [pIn, wallY - 2], [sIn, wallY - 2]], '#8db0b5');
+        p([[px, backY], [g1, roofY + 2], [g1, wallY], [px, wallY]], '#3d5f66');
+        p([[px, backY], [px + (north ? -2 : 2), backY + 1], [px + (north ? -2 : 2), wallY], [px, wallY]], '#567d85');
+      }
+      r(m - 1, wallY - 2, bw + 2, 2, '#cfc0a3');
+      const cw = Math.max(3, (W * 0.1) | 0), cx = north ? m + Math.max(2, (bw * 0.14) | 0) : m + bw - cw - Math.max(2, (bw * 0.14) | 0);
+      const cy = Math.max(1, backY - Math.max(3, (H * 0.08) | 0)), ch = roofY - cy + 4;
+      r(cx, cy, cw, ch, '#8c432b');
+      r(cx + cw - 1, cy, 1, ch, '#632c1b');
+      r(cx, cy, 1, ch, '#b36244');
+      r(cx - 1, cy, cw + 2, 2, '#632c1b');
+      r(cx + 1, cy, Math.max(1, cw - 2), 1, '#3b2d2a');
+      const dw = Math.max(6, (bw * 0.34) | 0), dh = Math.max(5, (wallH * 0.68) | 0);
+      const dx = north ? m + Math.max(2, (bw * 0.12) | 0) : m + ((bw - dw) >> 1), dy = wallY + wallH - dh;
+      r(dx - 1, dy - 2, dw + 2, 2, '#e9dec7');
+      r(dx, dy, dw, dh, '#394047');
+      r(dx + 1, dy + 1, dw - 2, dh - 1, '#4d565e');
+      for (let y = dy + 2; y < dy + dh - 1; y += 2) r(dx + 1, y, dw - 2, 1, '#282d33');
+      r(dx + 1, dy + dh - 1, dw - 2, 1, '#7a848c');
+      const ww = Math.max(4, Math.min(7, (bw / 7) | 0)), wh = Math.max(4, Math.min(9, (wallH * 0.45) | 0));
+      const wy = wallY + Math.max(2, ((wallH - wh) * 0.35) | 0);
+      for (const [a, b] of [[m + 1, dx - 1], [dx + dw + 1, m + bw - 1]]) {
+        const n = Math.floor((b - a + 2) / (ww + 2)), step = n ? (b - a - n * ww) / (n + 1) : 0;
+        for (let i = 0; i < n; i++) {
+          const wx = a + step * (i + 1) + i * ww;
+          r(wx, wy, ww, wh, '#e9dec7');
+          r(wx + 1, wy + 1, ww - 2, wh - 2, '#4a5d66');
+          gctx.fillStyle = '#e0ac65';
+          gctx.fillRect((wx + 1) | 0, wy + 1, ww - 2, wh - 2);
+          r(wx + 1, wy + 1, Math.max(1, (ww - 2) >> 1), 1, '#7899a3');
+          if (ww >= 5) r(wx + (ww >> 1), wy + 1, 1, wh - 2, '#e9dec7');
+          r(wx - 1, wy + wh, ww + 2, 1, '#cfc0a3');
+        }
+      }
     }
 
     function drawCafe(ctx, gctx, north, w, h, overhang, pal) {
@@ -27771,6 +28203,16 @@
           });
         }
       }
+      // One decorative case-scoped patrol follows its cached street route.
+      // Its interpolated pose never participates in collisions.
+      const civicResponse = sim.state.civic && sim.state.civic.active;
+      const patrol = IdleTown.Civic && IdleTown.Civic.visiblePatrol(sim, civicResponse);
+      if (patrol && patrol.x >= minX - 2 && patrol.x <= maxX + 2 && patrol.y >= minY - 2 && patrol.y <= maxY + 2) {
+        drawables.push({ sortY: (patrol.y + 0.55) * TILE, draw: function () {
+          atlas.drawCar(ctx, (patrol.x + 0.5) * TILE, (patrol.y + 0.5) * TILE, patrol.dir, '#f5f1e7', false, 0);
+          ctx.fillStyle = '#3975b8'; ctx.fillRect((patrol.x + 0.5) * TILE - 3, (patrol.y + 0.5) * TILE - 7, 6, 3);
+        }});
+      }
 
       function drawGardenLive(b, timeSec) {
         if (!IdleTown.Garden) return;
@@ -28448,6 +28890,38 @@
           }
         }
         if (!snow) ctx.stroke();
+      }
+
+      // One bounded screen-space pin for the active case's existing quiet place.
+      const quietPlace = sim.state.civic && sim.state.civic.active && sim.state.civic.active.hideout;
+      if (quietPlace) {
+        const pin = worldToScreen((quietPlace.x + 0.5) * TILE, (quietPlace.y + 0.5) * TILE);
+        if (pin.x >= 0 && pin.x <= cssW && pin.y >= 0 && pin.y <= cssH) {
+          ctx.save(); ctx.fillStyle = '#385f55'; ctx.strokeStyle = '#fff9eb'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(pin.x, pin.y - 10, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff9eb'; ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('•', pin.x, pin.y - 7); ctx.restore();
+        }
+      }
+      if (patrol) {
+        const pin = worldToScreen((patrol.x + 0.5) * TILE, (patrol.y + 0.5) * TILE);
+        if (pin.x >= 0 && pin.x <= cssW && pin.y >= 0 && pin.y <= cssH) {
+          ctx.save(); ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center';
+          const label = 'POLICE PATROL', width = Math.ceil(ctx.measureText(label).width) + 10;
+          ctx.fillStyle = '#314c68'; ctx.fillRect(pin.x - width / 2, pin.y - 28, width, 15);
+          ctx.fillStyle = '#fff9eb'; ctx.fillText(label, pin.x, pin.y - 17); ctx.restore();
+        }
+      }
+      const supportId = civicResponse && (civicResponse.phase === 'reentry' ? (civicResponse.cleanupPlaceId || civicResponse.supportPlaceId) : (civicResponse.custodyPlaceId || civicResponse.supportPlaceId));
+      const supportHall = supportId && sim.buildingById[supportId];
+      if (supportHall) {
+        const pin = worldToScreen((supportHall.x + supportHall.w * 0.5) * TILE, (supportHall.y + supportHall.h * 0.5) * TILE);
+        if (pin.x >= 0 && pin.x <= cssW && pin.y >= 0 && pin.y <= cssH) {
+          ctx.save(); ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+          const label = 'COMMUNITY SUPPORT · ' + (civicResponse.phase === 'reentry' ? 'REENTRY' : 'REVIEW');
+          const width = Math.ceil(ctx.measureText(label).width) + 12;
+          ctx.fillStyle = '#314f45eF'; ctx.fillRect(pin.x - width / 2, pin.y - 30, width, 17);
+          ctx.fillStyle = '#fff9eb'; ctx.fillText(label, pin.x, pin.y - 18); ctx.restore();
+        }
       }
 
       drawSettlementBadges(sim, uiState);
@@ -29416,8 +29890,7 @@
       btnStartGrowing.addEventListener('click', function () {
         if (elLegacyBanner) elLegacyBanner.classList.add('hidden');
         closePanel();
-        if (callbacks.onStartGrowingTown) callbacks.onStartGrowingTown();
-        else if (callbacks.onStartNewTown) callbacks.onStartNewTown();
+        openTowns();
       });
     }
 
@@ -29450,12 +29923,12 @@
     }
     if (btnTabNew) {
       btnTabNew.addEventListener('click', function () {
-        if (callbacks.onStartNewTown) callbacks.onStartNewTown();
+        openTowns();
       });
     }
     if (btnEmptyStartNew) {
       btnEmptyStartNew.addEventListener('click', function () {
-        if (callbacks.onStartNewTown) callbacks.onStartNewTown();
+        openTowns();
       });
     }
 
@@ -29959,6 +30432,17 @@
         html += '<div><button class="inline-link-btn" data-open-bldg="' + parkedAt.id + '">Car parked at ' + escapeHtml(parkedAt.name) + ' ›</button></div>';
       }
       html += '<span class="emotion-pill">' + escapeHtml(r.emotion) + '</span>';
+      const civicCase = sim.state.civic && sim.state.civic.active;
+      if (civicCase && civicCase.residentId === r.id) {
+        const civicPlaceId = civicCase.phase === 'reentry' ? (civicCase.cleanupPlaceId || civicCase.supportPlaceId) : (civicCase.custodyPlaceId || civicCase.supportPlaceId);
+        const civicPlace = civicPlaceId && sim.buildingById[civicPlaceId];
+        const phaseLabel = civicCase.phase === 'reentry' ? 'supported return' : civicCase.phase === 'detention' ? 'brief detention' : civicCase.phase === 'awaiting_review' ? (civicPlace && civicPlace.construction && civicPlace.construction.active ? 'waiting for review center construction' : (r.targetPlaceId === civicPlaceId && r.state !== 'activity' ? 'traveling to review center' : 'waiting to travel to review center')) : 'concern reported';
+        html += '<div class="res-sub">Community support: ' + escapeHtml(phaseLabel) + '</div>';
+        if (civicCase.responderId) html += '<div class="res-sub">' + (civicCase.responderArrived ? 'Community responder: ' : 'Community responder on the way: ') + escapeHtml(civicCase.responderName || 'Neighbor') + '</div>';
+        if (civicPlace) html += '<button class="inline-link-btn" data-open-bldg="' + escapeHtml(civicPlace.id) + '">' + (civicCase.phase === 'reentry' ? 'Cleanup and support' : 'Community review center') + ' · ' + escapeHtml(civicPlace.name) + ' ›</button>';
+        if (civicCase.hideout && civicCase.hideout.buildingId && sim.buildingById[civicCase.hideout.buildingId]) html += '<button class="inline-link-btn" data-open-bldg="' + escapeHtml(civicCase.hideout.buildingId) + '">Quiet place: ' + escapeHtml(civicCase.hideout.name) + ' ›</button>';
+        else if (civicCase.hideout) html += '<button class="inline-link-btn" data-civic-focus>Quiet place: ' + escapeHtml(civicCase.hideout.name) + ' ›</button>';
+      }
       html += '</div></div>';
 
       // Dynamic profile summary line so you immediately see who this person is
@@ -30234,6 +30718,11 @@
 
       elPanelBody.innerHTML = html;
 
+      const civicFocus = elPanelBody.querySelector('[data-civic-focus]');
+      if (civicFocus) civicFocus.addEventListener('click', function () {
+        const current = sim.state.civic && sim.state.civic.active;
+        if (current && current.residentId === r.id && current.hideout && callbacks.onFocusNature) callbacks.onFocusNature(current.hideout.x, current.hideout.y);
+      });
       const portraitCanvas = document.getElementById('inspector-portrait');
       if (portraitCanvas) callbacks.drawPortrait(portraitCanvas, r, sim);
 
@@ -30558,7 +31047,7 @@
     function matchesBuildingFilter(sim, b, filter) {
       if (filter === 'all') return true;
       if (filter === 'active') return sim.getOccupants(b.id).length > 0 || (b.condition && b.condition.damaged);
-      if (filter === 'work') return ['school', 'college', 'office', 'bank', 'town_hall', 'workshop', 'dealership', 'clinic', 'library', 'bus_stop'].indexOf(b.type) !== -1;
+      if (filter === 'work') return ['school', 'college', 'office', 'bank', 'town_hall', 'workshop', 'factory', 'dealership', 'clinic', 'library', 'bus_stop'].indexOf(b.type) !== -1;
       if (filter === 'food') return ['bakery', 'cafe', 'diner', 'grocery', 'cinema', 'park', 'garden'].indexOf(b.type) !== -1;
       if (filter === 'homes') return b.category === 'residential';
       return true;
@@ -30761,6 +31250,7 @@
     }
 
     function renderTownsPicker(sim, forceRebuild) {
+      if (document.activeElement && document.activeElement.id === 'starting-adults') return;
       const list = callbacks.listSavedTowns ? callbacks.listSavedTowns() : [];
       const activeSlotId = callbacks.getActiveSlotId ? callbacks.getActiveSlotId() : null;
       const isNoSavedTowns = !!(callbacks.isNoSavedTowns && callbacks.isNoSavedTowns());
@@ -30771,6 +31261,7 @@
       state.lastRenderedTownsSig = sig;
 
       let html = '<div class="res-title" style="margin-bottom:6px">My Towns (' + list.length + ')</div>';
+      html += '<label for="starting-adults">Starting adults (5–75)</label> <input id="starting-adults" type="number" min="5" max="75" step="1" required value="' + escapeHtml(state.startingAdultsDraft === undefined ? '5' : state.startingAdultsDraft) + '" style="width:5em">';
       html += '<button id="btn-picker-start-new" class="start-town-btn" type="button">+ Start New Town</button>';
       html += '<div class="town-picker-sub">Every new world gets different geography and stays saved alongside your existing towns.</div>';
 
@@ -30820,11 +31311,15 @@
 
       elPanelBody.innerHTML = html;
 
+      const startingAdultsInput = document.getElementById('starting-adults');
+      if (startingAdultsInput) startingAdultsInput.addEventListener('input', function () { state.startingAdultsDraft = startingAdultsInput.value; });
       const startBtn = document.getElementById('btn-picker-start-new');
       if (startBtn) {
         startBtn.addEventListener('click', function () {
           if (elLegacyBanner) elLegacyBanner.classList.add('hidden');
-          if (callbacks.onStartNewTown) callbacks.onStartNewTown();
+          const input = document.getElementById('starting-adults');
+          if (!input.reportValidity()) return;
+          if (callbacks.onStartNewTown) callbacks.onStartNewTown(undefined, Number(input.value));
         });
       }
       elPanelBody.querySelectorAll('[data-switch-slot]').forEach(function (btn) {
@@ -31239,12 +31734,12 @@
       return true;
     }
 
-    async function startNewTown(customSeed) {
+    async function startNewTown(customSeed, startingAdults) {
       if (activeSlotId && !autosavePausedForConflict && !autosaveStoppedForDeletion && !noSavedTowns) {
         await saveCurrentTown();
       }
       const nextSeed = customSeed !== undefined ? customSeed : Math.floor(100000 + Math.random() * 899999);
-      const nextSim = IdleTown.Simulation.createSimulation(nextSeed, null, { mode: 'settlement' });
+      const nextSim = IdleTown.Simulation.createSimulation(nextSeed, null, { mode: 'settlement', startingAdults: startingAdults });
       const preferredSlot = undefined;
       const res = await storage.createAndSaveTown(nextSim, preferredSlot);
       if (!res.ok) {
@@ -31421,8 +31916,8 @@
         renderer.panToWorld((x + 0.5) * atlas.TILE, (y + 0.5) * atlas.TILE);
         renderer.camera.targetZoom = Math.max(renderer.camera.targetZoom, 1.2);
       },
-      onStartNewTown: function (customSeed) {
-        return queueTransition(function () { return startNewTown(customSeed); });
+      onStartNewTown: function (customSeed, startingAdults) {
+        return queueTransition(function () { return startNewTown(customSeed, startingAdults); });
       },
       onStartGrowingTown: function () {
         return queueTransition(function () { return startNewTown(); });
@@ -32093,12 +32588,12 @@
       saveNow: function () {
         return saveCurrentTown();
       },
-      newTownWithSeed: function (s) { return queueTransition(async function () {
-        await startNewTown(s);
+      newTownWithSeed: function (s, startingAdults) { return queueTransition(async function () {
+        await startNewTown(s, startingAdults);
         renderer.render(sim, ui.state, performance.now() / 1000, 0.016);
         return sim.state.seed;
       }); },
-      startNewTown: function (seed) { return queueTransition(function () { return startNewTown(seed); }); },
+      startNewTown: function (seed, startingAdults) { return queueTransition(function () { return startNewTown(seed, startingAdults); }); },
       switchToTown: function (slot) { return queueTransition(function () { return switchToTown(slot); }); },
       deleteTown: function (slot) { return queueTransition(function () { return deleteTown(slot); }); },
       listSavedTowns: function () { return storage.listTowns(); },
