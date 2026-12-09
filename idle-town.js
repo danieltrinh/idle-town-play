@@ -211,6 +211,19 @@
         'Heron Point House', 'Birch Hollow'
       ]
     },
+    shelter: {
+      type: 'shelter',
+      label: 'Community Shelter',
+      enterable: true,
+      roleDescription: 'Warm, town-funded community shelter offering free beds, a shared hearth, and a stepping stone back into neighborhood housing.',
+      size: { w: 4, h: 3 },
+      openHour: 0,
+      closeHour: 24,
+      maxVisualOccupants: 6,
+      category: 'residential',
+      palette: { roof: '#4e7569', wall: '#efe4d0', trim: '#785a3a' },
+      names: ['Hearthstone Shelter', 'Lantern House Refuge', 'Kindred Roof Shelter', 'Cedar Haven Shelter']
+    },
     supply_camp: {
       type: 'supply_camp',
       label: 'Supply Camp',
@@ -1076,13 +1089,18 @@
       door: { x: 5.0, y: 6.3 },
       floorStyle: 'wood',
       wallColor: '#efe6d5',
+      rooms: [
+        { id: 'bedroom_west', label: 'Bedroom', x: 0, y: 0, w: 3.4, h: 3.5, doorway: 'bottom' },
+        { id: 'bedroom_east', label: 'Roommate Room', x: 6.6, y: 0, w: 3.4, h: 3.5, doorway: 'bottom' },
+        { id: 'common_area', label: 'Common Area', x: 0, y: 3.5, w: 10, h: 3.5 }
+      ],
       stations: [
-        { id: 'bed_1', role: 'bed', x: 2.0, y: 2.2, pose: 'sleeping', label: 'Bed' },
-        { id: 'bed_2', role: 'bed', x: 8.0, y: 2.2, pose: 'sleeping', label: 'Spare Bed' },
-        { id: 'kitchen_stove', role: 'stove', x: 4.9, y: 2.0, pose: 'working', label: 'Kitchen Stove' },
-        { id: 'dining_table', role: 'seat', x: 7.4, y: 4.4, pose: 'sitting', label: 'Dining Table' },
-        { id: 'sofa', role: 'seat', x: 2.4, y: 4.8, pose: 'sitting', label: 'Cozy Sofa' },
-        { id: 'desk', role: 'browse', x: 4.9, y: 4.2, pose: 'standing', label: 'Reading Rug' }
+        { id: 'bed_1', role: 'bed', x: 1.9, y: 2.2, pose: 'sleeping', label: 'Main Bedroom' },
+        { id: 'bed_2', role: 'bed', x: 8.1, y: 2.2, pose: 'sleeping', label: 'Spare Bedroom' },
+        { id: 'kitchen_stove', role: 'stove', x: 5.0, y: 2.0, pose: 'working', label: 'Common Kitchen' },
+        { id: 'dining_table', role: 'seat', x: 7.4, y: 4.7, pose: 'sitting', label: 'Common Dining Table' },
+        { id: 'sofa', role: 'seat', x: 2.4, y: 4.8, pose: 'sitting', label: 'Common Living Sofa' },
+        { id: 'desk', role: 'browse', x: 5.0, y: 4.4, pose: 'standing', label: 'Common Reading Rug' }
       ]
     },
     apartments: {
@@ -1091,13 +1109,38 @@
       door: { x: 5.0, y: 6.3 },
       floorStyle: 'wood',
       wallColor: '#e6d8c3',
+      rooms: [
+        { id: 'unit_west', label: 'Room A', x: 0, y: 0, w: 3.4, h: 3.5, doorway: 'bottom' },
+        { id: 'unit_east', label: 'Room B', x: 6.6, y: 0, w: 3.4, h: 3.5, doorway: 'bottom' },
+        { id: 'common_lounge', label: 'Shared Commons', x: 0, y: 3.5, w: 10, h: 3.5 }
+      ],
       stations: [
-        { id: 'bed_1', role: 'bed', x: 1.9, y: 2.2, pose: 'sleeping', label: 'Loft Bed' },
-        { id: 'bed_2', role: 'bed', x: 8.1, y: 2.2, pose: 'sleeping', label: 'Window Bed' },
-        { id: 'kitchen_stove', role: 'stove', x: 5.0, y: 2.0, pose: 'working', label: 'Kitchenette' },
-        { id: 'dining_table', role: 'seat', x: 7.3, y: 4.5, pose: 'sitting', label: 'Kitchen Table' },
-        { id: 'sofa', role: 'seat', x: 2.3, y: 4.7, pose: 'sitting', label: 'Lounge Sofa' },
-        { id: 'desk', role: 'browse', x: 5.0, y: 4.4, pose: 'standing', label: 'Mail Alcove' }
+        { id: 'bed_1', role: 'bed', x: 1.9, y: 2.2, pose: 'sleeping', label: 'Room A Bed' },
+        { id: 'bed_2', role: 'bed', x: 8.1, y: 2.2, pose: 'sleeping', label: 'Room B Bed' },
+        { id: 'kitchen_stove', role: 'stove', x: 5.0, y: 2.0, pose: 'working', label: 'Shared Kitchenette' },
+        { id: 'dining_table', role: 'seat', x: 7.3, y: 4.7, pose: 'sitting', label: 'Shared Table' },
+        { id: 'sofa', role: 'seat', x: 2.3, y: 4.8, pose: 'sitting', label: 'Common Lounge' },
+        { id: 'desk', role: 'browse', x: 5.0, y: 4.5, pose: 'standing', label: 'Mail & Notice Alcove' }
+      ]
+    },
+    shelter: {
+      roomW: 10,
+      roomH: 7,
+      door: { x: 5.0, y: 6.3 },
+      floorStyle: 'wood',
+      wallColor: '#ece1cc',
+      rooms: [
+        { id: 'alcove_west', label: 'Quiet Beds', x: 0, y: 0, w: 3.6, h: 3.6, doorway: 'bottom' },
+        { id: 'alcove_east', label: 'Quiet Beds', x: 6.4, y: 0, w: 3.6, h: 3.6, doorway: 'bottom' },
+        { id: 'common_hearth', label: 'Common Hearth', x: 0, y: 3.6, w: 10, h: 3.4 }
+      ],
+      stations: [
+        { id: 'bed_1', role: 'bed', x: 1.9, y: 2.2, pose: 'sleeping', label: 'Warm Cot A' },
+        { id: 'bed_2', role: 'bed', x: 8.1, y: 2.2, pose: 'sleeping', label: 'Warm Cot B' },
+        { id: 'kitchen_stove', role: 'stove', x: 5.0, y: 2.0, pose: 'working', label: 'Community Soup Stove' },
+        { id: 'dining_table', role: 'seat', x: 7.4, y: 4.8, pose: 'sitting', label: 'Shared Meal Table' },
+        { id: 'sofa', role: 'seat', x: 2.4, y: 4.9, pose: 'sitting', label: 'Warm Lounge Bench' },
+        { id: 'bulletin_board', role: 'browse', x: 5.0, y: 4.5, pose: 'standing', label: 'Housing & Job Board' }
       ]
     },
     college: {
@@ -1380,6 +1423,11 @@
       'Fresh dirt on the gloves and sun on the raised beds.',
       'Those garden rows are coming along nicely!',
       'Nothing beats fresh herbs and tomatoes from the block.'
+    ],
+    shelter: [
+      'Grateful for a warm bed while getting back on my feet.',
+      'Good to have a roof and a quiet place to save up.',
+      'Neighbors really look out for one another here.'
     ]
   };
 
@@ -4053,6 +4101,19 @@
       : [{ x: centerX + 1, y: mainRoadY + 3, facing: 'north' }, { x: centerX + 3, y: mainRoadY + 3, facing: 'north' }];
     const home2 = placeStarterWithFallbacks('home', home2Coords, 1);
 
+    if (options?.foundingHall) {
+      const candidates = [];
+      const hallSize = Data.BUILDING_TYPES.town_hall.size;
+      for (let offset = 0; offset < 22; offset++) {
+        for (const x of [centerX + 8 + offset, centerX - 12 - offset]) {
+          candidates.push({x, y: mainRoadY - hallSize.h - 2, facing: 'south'});
+          candidates.push({x, y: mainRoadY + 3, facing: 'north'});
+        }
+      }
+      const hall = placeStarterWithFallbacks('town_hall', candidates, 0);
+      if (hall) hall.foundingLandmark = true;
+    }
+
     // Clear any natural props overlapping starter structures
     const doorSet = new Set();
     for (let i = 0; i < buildings.length; i++) {
@@ -4731,6 +4792,7 @@
     college: { work: 230, fundCost: 50, label: 'College' },
     quiet_shed: { work: 75, fundCost: 12, label: 'Quiet Shed' },
     custody_center: { work: 100, fundCost: 20, label: 'Community Review Center' },
+    shelter: { work: 145, fundCost: 24, label: 'Community Shelter' },
     dealership: { work: 175, fundCost: 38, label: 'Car Dealership' }
   };
 
@@ -5518,7 +5580,7 @@
     }
 
     // Initialize household or shop ledger for the new building
-    if (HOUSING_CAPACITY[b.type]) {
+    if (HOUSING_CAPACITY[b.type] || b.type === 'shelter') {
       sim.state.households[b.id] = { groceries: sim.rng.int(58, 82) };
     } else if (IdleTown.Data.ECONOMY_CONFIG && IdleTown.Data.ECONOMY_CONFIG.shops[b.type] && !sim.state.economy.shops[b.type]) {
       const sc = IdleTown.Data.ECONOMY_CONFIG.shops[b.type];
@@ -5543,6 +5605,9 @@
     }
 
     addTownFund(sim, -spec.fundCost);
+    if (IdleTown.Treasury) {
+      IdleTown.Treasury.recordConstructionSpend(sim, spec.fundCost, b.name);
+    }
     st.buildHistory.push({
       buildingId: b.id,
       type: b.type,
@@ -5822,6 +5887,9 @@
     if (HOUSING_CAPACITY[b.type] && IdleTown.Life && IdleTown.Life.evaluateHousingMoves) {
       IdleTown.Life.evaluateHousingMoves(sim);
     }
+    if ((HOUSING_CAPACITY[b.type] || b.type === 'shelter') && IdleTown.HousingMarket && IdleTown.HousingMarket.onBuildingCompleted) {
+      IdleTown.HousingMarket.onBuildingCompleted(sim, b);
+    }
   }
 
   function applyBuildWork(sim, res, b, dtMin) {
@@ -6047,6 +6115,16 @@
     }
     if (countOf('town_hall') === 0 && st.totalBuilt >= 5 && pop >= 9) {
       addCand('town_hall', 34 + pop * 2, 'Settlement has grown enough to raise a proper Town Hall & clock plaza');
+    }
+    const shelterDemand = (sim.state.housingMarket && sim.state.housingMarket.shelterDemand) || 0;
+    if (countOf('shelter') === 0 && (shelterDemand > 0 || (st.totalBuilt >= 4 && pop >= 10))) {
+      addCand(
+        'shelter',
+        shelterDemand > 0 ? (78 + shelterDemand * 12) : (32 + pop),
+        shelterDemand > 0
+          ? 'Neighbors facing tight budgets need a rent-free Community Shelter while getting back on their feet'
+          : 'Growing town of ' + pop + ' adults is opening a warm Community Shelter safety net'
+      );
     }
     if (countOf('bank') === 0 && st.totalBuilt >= 6 && pop >= 10) {
       addCand('bank', 28 + practicalCount * 7, 'Steady wages and shop trade justify a neighborhood Credit Union');
@@ -6559,8 +6637,10 @@
   function newDay(sim) {
     const st = sim && sim.state && sim.state.settlement;
     if (!st || !st.enabled) return;
-    // Daily settlement grant from regional trade & residents
-    addTownFund(sim, 22 + sim.residents.length * 2.8);
+    // When Treasury is active, taxes & modest charter grants fund the budget transparently.
+    if (!IdleTown.Treasury) {
+      addTownFund(sim, 22 + sim.residents.length * 2.8);
+    }
     const housing = getHousingStats(sim);
     if (housing.freeBeds === 0 && sim.residents.length < MAX_POPULATION) {
       noteUnmetNeed(sim, 'housing');
@@ -6873,6 +6953,349 @@
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 ;
 
+// src/activityCatalog.js
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else (root.IdleTown = root.IdleTown || {}).ActivityCatalog = api;
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+
+  const OUTDOOR = {
+    fish: { label: 'Fishing', icon: '🎣', duration: 38 },
+    picnic: { label: 'Picnicking', icon: '🧺', duration: 64 },
+    watch_wildlife: { label: 'Watching wildlife', icon: '🐇', duration: 22 },
+    boat: { label: 'Boating', icon: '🚣', duration: 42 },
+    walk_trail: { label: 'Walking trail', icon: '🥾', duration: 36 }
+  };
+
+  const ACTION_CATALOG = Object.entries(OUTDOOR).map(function ([id, action]) {
+    return { id, label: action.label, params: ['siteId'], tags: ['outdoors', 'leisure'] };
+  }).concat([
+    {
+      id: 'sleep_at_home',
+      label: 'Sleep at Home',
+      description: 'Return home and sleep to restore energy and health.',
+      paramsSchema: { buildingId: 'string?', durationMin: 'number?' },
+      tags: ['rest', 'home']
+    },
+    {
+      id: 'cook_at_home',
+      label: 'Cook a Meal at Home',
+      description: 'Prepare a meal at the home stove using household groceries.',
+      paramsSchema: { buildingId: 'string?', durationMin: 'number?' },
+      tags: ['food', 'home', 'thrifty']
+    },
+    {
+      id: 'rest_at_home',
+      label: 'Rest at Home',
+      description: 'Unwind indoors at home and recover energy.',
+      paramsSchema: { buildingId: 'string?', durationMin: 'number?' },
+      tags: ['rest', 'home']
+    },
+    {
+      id: 'work_shift',
+      label: 'Work Shift',
+      description: 'Head to assigned workplace, perform active duties, restock goods, and earn wages.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['work', 'economy']
+    },
+    {
+      id: 'attend_class',
+      label: 'Attend Class or Seminar',
+      description: 'Attend school or college lessons to advance study progress.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['education', 'civic']
+    },
+    {
+      id: 'commute_by_bus',
+      label: 'Commute by Town Bus',
+      description: 'Wait at the Bus Stop to catch the town bus for an out-of-town shift.',
+      paramsSchema: { buildingId: 'string?', durationMin: 'number?' },
+      tags: ['work', 'transit']
+    },
+    {
+      id: 'assemble_car',
+      label: 'Assemble a Car',
+      description: 'Build a car at the dealership for a neighbor to buy.',
+      paramsSchema: { buildingId: 'string' },
+      tags: ['work', 'economy']
+    },
+    {
+      id: 'buy_car',
+      label: 'Buy a Car',
+      description: 'Pay from savings for a car parked at the dealership.',
+      paramsSchema: { buildingId: 'string' },
+      tags: ['economy', 'transit']
+    },
+    {
+      id: 'buy_meal',
+      label: 'Buy Food or Coffee',
+      description: 'Visit bakery, cafe, or diner to purchase food/coffee if open and in stock.',
+      paramsSchema: { buildingId: 'string', activity: 'string?', holding: 'string?', durationMin: 'number?' },
+      tags: ['food', 'economy', 'social']
+    },
+    {
+      id: 'buy_groceries',
+      label: 'Buy Groceries',
+      description: 'Shop at the grocery store to restock household pantry supplies.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['errand', 'economy']
+    },
+    {
+      id: 'visit_bank',
+      label: 'Visit Bank',
+      description: 'Check savings, collect small interest/relief cushion, or handle errands at the bank.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['finance', 'economy']
+    },
+    {
+      id: 'clinic_visit',
+      label: 'Visit Clinic',
+      description: 'Receive medical care and rest at the clinic to recover health.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['health']
+    },
+    {
+      id: 'help_neighbor',
+      label: 'Help a Neighbor',
+      description: 'Bring groceries, cover a meal, check in, or tutor a fellow resident in need.',
+      paramsSchema: { targetResidentId: 'string', helpKind: 'string?', buildingId: 'string?', durationMin: 'number?' },
+      tags: ['social', 'altruism']
+    },
+    {
+      id: 'invite_hangout',
+      label: 'Join Friend at Venue',
+      description: 'Meet an acquaintance or friend at an open town venue to socialize.',
+      paramsSchema: { targetResidentId: 'string', buildingId: 'string', durationMin: 'number?' },
+      tags: ['social']
+    },
+    {
+      id: 'mend_friendship',
+      label: 'Mend Strained Tie',
+      description: 'Seek out a strained neighbor to clear the air and reconcile.',
+      paramsSchema: { targetResidentId: 'string', buildingId: 'string?', durationMin: 'number?' },
+      tags: ['social']
+    },
+    {
+      id: 'study_or_read',
+      label: 'Study or Read',
+      description: 'Read books at the library or attend an open college study session.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['education', 'culture']
+    },
+    {
+      id: 'watch_movie',
+      label: 'Watch a Film',
+      description: 'Enjoy a screening at the cinema (buys a ticket).',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['entertainment', 'economy']
+    },
+    {
+      id: 'visit_workshop',
+      label: 'Visit Workshop',
+      description: 'Stop by the workshop for practical repairs, hardware, or shop chat.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['utility', 'errand']
+    },
+    {
+      id: 'civic_errand',
+      label: 'Town Hall Errand',
+      description: 'Check the bulletin board or civic notices at Town Hall (or relief desk).',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['civic']
+    },
+    {
+      id: 'stroll_park',
+      label: 'Stroll Outdoors / Park',
+      description: 'Walk through the park or people-watch along Main Avenue.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['outdoors']
+    },
+    {
+      id: 'shelter_from_weather',
+      label: 'Shelter Indoors',
+      description: 'Duck into an open indoor building or home when rain or storms hit.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['weather', 'safety']
+    },
+    {
+      id: 'respond_to_event',
+      label: 'Respond to Town Event',
+      description: 'Repair outage/storm damage, greet an unexpected visitor, or claim an orchard crate.',
+      paramsSchema: { eventKind: 'string', buildingId: 'string', durationMin: 'number?' },
+      tags: ['event', 'civic']
+    },
+    {
+      id: 'request_favor',
+      label: 'Request a Favor',
+      description: 'Ask a neighbor for groceries, meal cover, or career mentoring.',
+      paramsSchema: { targetResidentId: 'string', favorKind: 'string?', buildingId: 'string?', durationMin: 'number?' },
+      tags: ['social', 'favor']
+    },
+    {
+      id: 'repay_favor',
+      label: 'Repay an Owed Favor',
+      description: 'Seek out a neighbor who helped earlier and repay the favor with cash, groceries, or a treat.',
+      paramsSchema: { targetResidentId: 'string', commitmentId: 'string?', buildingId: 'string?', durationMin: 'number?' },
+      tags: ['social', 'favor']
+    },
+    {
+      id: 'train_for_career',
+      label: 'Train for Career Change',
+      description: 'Attend college seminars, shadow at a target workplace, study manuals, or finalize a role transition.',
+      paramsSchema: { buildingId: 'string', trainingGoal: 'string?', trainingMode: 'string?', durationMin: 'number?' },
+      tags: ['career', 'education']
+    },
+    {
+      id: 'build_structure',
+      label: 'Build Structure',
+      description: 'Work on an active settlement construction site to frame, roof, and complete a new building.',
+      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
+      tags: ['build', 'work']
+    },
+    {
+      id: 'attend_meetup',
+      label: 'Keep Scheduled Meetup',
+      description: 'Travel to an agreed town venue or waterfront spot to meet a friend or partner at the scheduled time.',
+      paramsSchema: { meetupId: 'string', placeId: 'string', companionId: 'string', isNature: 'boolean?', durationMin: 'number?' },
+      tags: ['social', 'commitment']
+    },
+    {
+      id: 'tend_garden',
+      label: 'Tend Community Garden',
+      description: 'Plant seasonal crops or wild cuttings, water raised beds, harvest ripe produce, or visit the roadside share stand.',
+      paramsSchema: { buildingId: 'string', gardenMode: 'string?', plotIdx: 'number?', durationMin: 'number?' },
+      tags: ['outdoors', 'food', 'community']
+    }
+  ]);
+
+  // Stable descriptions can be shared with inspectors, planners or tests.
+  // Candidates are possibilities, not decisions or reservations. Execution
+  // still checks real world state. Query only when a consumer asks for it.
+  function listCandidates(res, world) {
+    const actions = [];
+    const home = world.buildingById[res.homeId];
+    if (home) {
+      actions.push({ actionId: 'sleep_at_home', params: { buildingId: home.id } });
+      actions.push({ actionId: 'rest_at_home', params: { buildingId: home.id } });
+      const hh = world.households[home.id];
+      if (hh && hh.groceries > 8) {
+        actions.push({ actionId: 'cook_at_home', params: { buildingId: home.id } });
+      }
+    }
+
+    const bList = world.buildings;
+    for (let i = 0; i < bList.length; i++) {
+      const b = bList[i];
+      if (b.construction && b.construction.active) {
+        actions.push({ actionId: 'build_structure', params: { buildingId: b.id } });
+        continue;
+      }
+      if (!world.isOpen(b)) continue;
+      if (b.type === 'bakery' || b.type === 'cafe' || b.type === 'diner' || b.type === 'supply_camp') {
+        actions.push({ actionId: 'buy_meal', params: { buildingId: b.id } });
+      } else if (b.type === 'grocery') {
+        actions.push({ actionId: 'buy_groceries', params: { buildingId: b.id } });
+      } else if (b.type === 'bank') {
+        actions.push({ actionId: 'visit_bank', params: { buildingId: b.id } });
+      } else if (b.type === 'clinic') {
+        actions.push({ actionId: 'clinic_visit', params: { buildingId: b.id } });
+      } else if (b.type === 'library' || b.type === 'college') {
+        actions.push({ actionId: 'study_or_read', params: { buildingId: b.id } });
+      } else if (b.type === 'cinema') {
+        actions.push({ actionId: 'watch_movie', params: { buildingId: b.id } });
+      } else if (b.type === 'dealership') {
+        if (world.canBuyCar(res, b)) actions.push({ actionId: 'buy_car', params: { buildingId: b.id } });
+        if (world.canAssembleCar(res, b)) actions.push({ actionId: 'assemble_car', params: { buildingId: b.id } });
+      } else if (b.type === 'workshop') {
+        actions.push({ actionId: 'visit_workshop', params: { buildingId: b.id } });
+      } else if (b.type === 'town_hall') {
+        actions.push({ actionId: 'civic_errand', params: { buildingId: b.id } });
+      } else if (b.type === 'park' || b.type === 'bus_stop') {
+        actions.push({ actionId: 'stroll_park', params: { buildingId: b.id } });
+      } else if (b.type === 'garden') {
+        actions.push({ actionId: 'tend_garden', params: { buildingId: b.id } });
+      }
+      if (b.enterable && b.category !== 'residential') {
+        actions.push({ actionId: 'shelter_from_weather', params: { buildingId: b.id } });
+      }
+      if (b.condition && b.condition.damaged) {
+        actions.push({ actionId: 'respond_to_event', params: { eventKind: 'repair_damage', buildingId: b.id } });
+      }
+    }
+
+    if (res.workType) {
+      if (res.workType === 'bus_stop') {
+        const bs = (world.buildingsByType.bus_stop || [])[0];
+        if (bs) actions.push({ actionId: 'commute_by_bus', params: { buildingId: bs.id } });
+      } else {
+        const wb = (res.workBuildingId && world.buildingById[res.workBuildingId]) || (world.buildingsByType[res.workType] || [])[0];
+        if (wb && !(wb.construction && wb.construction.active)) {
+          const aid = (res.role === 'Student' || res.role === 'College Student') ? 'attend_class' : 'work_shift';
+          actions.push({ actionId: aid, params: { buildingId: wb.id } });
+        }
+      }
+    }
+
+    for (let i = 0; i < world.residents.length; i++) {
+      const other = world.residents[i];
+      if (other.id === res.id || other.state === 'sleeping' || other.state === 'riding_bus') continue;
+      const pid = other.currentPlaceId || other.targetPlaceId;
+      const place = pid ? world.buildingById[pid] : null;
+      if (place && world.isOpen(place)) {
+        const rel = res.relationships[other.id];
+        if (rel && rel.status === 'strained') {
+          actions.push({ actionId: 'mend_friendship', params: { targetResidentId: other.id, buildingId: place.id } });
+        } else {
+          actions.push({ actionId: 'invite_hangout', params: { targetResidentId: other.id, buildingId: place.id } });
+        }
+      }
+      actions.push({ actionId: 'help_neighbor', params: { targetResidentId: other.id, helpKind: 'check_in' } });
+      actions.push({ actionId: 'request_favor', params: { targetResidentId: other.id, favorKind: 'sick_groceries' } });
+    }
+
+    if (res.life && Array.isArray(res.life.commitments)) {
+      for (let i = 0; i < res.life.commitments.length; i++) {
+        const c = res.life.commitments[i];
+        if ((c.status === 'owed' || c.status === 'overdue') && c.role === 'debtor') {
+          actions.push({ actionId: 'repay_favor', params: { targetResidentId: c.otherId, commitmentId: c.id } });
+        }
+      }
+    }
+
+    if (res.life && res.life.career && res.life.career.goalRole && res.life.career.stage !== 'changed') {
+      const college = (world.buildingsByType.college || [])[0];
+      const lib = (world.buildingsByType.library || [])[0];
+      const trainB = (college && world.isOpen(college)) ? college : (lib && world.isOpen(lib)) ? lib : null;
+      if (trainB) {
+        actions.push({
+          actionId: 'train_for_career',
+          params: { buildingId: trainB.id, trainingGoal: res.life.career.goalRole, trainingMode: 'study' }
+        });
+      }
+    }
+
+    return actions.concat(world.outdoorCandidates(res));
+  }
+
+  for (const key of Object.keys(OUTDOOR)) Object.freeze(OUTDOOR[key]);
+  Object.freeze(OUTDOOR);
+  const byId = Object.create(null);
+  for (const definition of ACTION_CATALOG) {
+    Object.freeze(definition.tags);
+    if (definition.params) Object.freeze(definition.params);
+    if (definition.paramsSchema) Object.freeze(definition.paramsSchema);
+    if (byId[definition.id]) throw new Error('Duplicate activity: ' + definition.id);
+    byId[definition.id] = Object.freeze(definition);
+  }
+  Object.freeze(ACTION_CATALOG);
+  function describe(id) { return byId[id] || null; }
+  return Object.freeze({ OUTDOOR, ACTION_CATALOG, describe, listCandidates });
+});
+;
+
 // src/nature.js
 (function (global) {
   'use strict';
@@ -6881,13 +7304,7 @@
   const PF = IdleTown.Pathfinding;
   const T = PF.TILE;
   const DIRECTIONS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  const ACTIONS = {
-    fish: { label: 'Fishing', icon: '🎣', duration: 38 },
-    picnic: { label: 'Picnicking', icon: '🧺', duration: 64 },
-    watch_wildlife: { label: 'Watching wildlife', icon: '🐇', duration: 22 },
-    boat: { label: 'Boating', icon: '🚣', duration: 42 },
-    walk_trail: { label: 'Walking trail', icon: '🥾', duration: 36 }
-  };
+  const ACTIONS = IdleTown.ActivityCatalog.OUTDOOR;
   const ANIMALS = { duck: 'duck', rabbit: 'rabbit', squirrel: 'squirrel', robin: 'robin' };
   const BOAT_COLORS = ['#8f5b3c', '#5b7d8c', '#b0644a', '#5d825d', '#a68246'];
   const FISH_BY_ARCH = {
@@ -8409,212 +8826,6 @@
   const IdleTown = (global.IdleTown = global.IdleTown || {});
   const Cars = IdleTown.Cars;
 
-  /**
-   * Pure Action Catalog & Executor (`IdleTown.Actions`).
-   * Contains NO decision/scoring rules so a future LLM or deterministic policy
-   * can inspect `ACTION_CATALOG` / `getAvailableActions` and invoke `executeAction`.
-   */
-  const ACTION_CATALOG = Object.entries(IdleTown.Nature.ACTIONS).map(function ([id, action]) {
-    return { id, label: action.label, params: ['siteId'], tags: ['outdoors', 'leisure'] };
-  }).concat([
-    {
-      id: 'sleep_at_home',
-      label: 'Sleep at Home',
-      description: 'Return home and sleep to restore energy and health.',
-      paramsSchema: { buildingId: 'string?', durationMin: 'number?' },
-      tags: ['rest', 'home']
-    },
-    {
-      id: 'cook_at_home',
-      label: 'Cook a Meal at Home',
-      description: 'Prepare a meal at the home stove using household groceries.',
-      paramsSchema: { buildingId: 'string?', durationMin: 'number?' },
-      tags: ['food', 'home', 'thrifty']
-    },
-    {
-      id: 'rest_at_home',
-      label: 'Rest at Home',
-      description: 'Unwind indoors at home and recover energy.',
-      paramsSchema: { buildingId: 'string?', durationMin: 'number?' },
-      tags: ['rest', 'home']
-    },
-    {
-      id: 'work_shift',
-      label: 'Work Shift',
-      description: 'Head to assigned workplace, perform active duties, restock goods, and earn wages.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['work', 'economy']
-    },
-    {
-      id: 'attend_class',
-      label: 'Attend Class or Seminar',
-      description: 'Attend school or college lessons to advance study progress.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['education', 'civic']
-    },
-    {
-      id: 'commute_by_bus',
-      label: 'Commute by Town Bus',
-      description: 'Wait at the Bus Stop to catch the town bus for an out-of-town shift.',
-      paramsSchema: { buildingId: 'string?', durationMin: 'number?' },
-      tags: ['work', 'transit']
-    },
-    {
-      id: Cars.ASSEMBLE,
-      label: 'Assemble a Car',
-      description: 'Build a car at the dealership for a neighbor to buy.',
-      paramsSchema: { buildingId: 'string' },
-      tags: ['work', 'economy']
-    },
-    {
-      id: Cars.BUY,
-      label: 'Buy a Car',
-      description: 'Pay from savings for a car parked at the dealership.',
-      paramsSchema: { buildingId: 'string' },
-      tags: ['economy', 'transit']
-    },
-    {
-      id: 'buy_meal',
-      label: 'Buy Food or Coffee',
-      description: 'Visit bakery, cafe, or diner to purchase food/coffee if open and in stock.',
-      paramsSchema: { buildingId: 'string', activity: 'string?', holding: 'string?', durationMin: 'number?' },
-      tags: ['food', 'economy', 'social']
-    },
-    {
-      id: 'buy_groceries',
-      label: 'Buy Groceries',
-      description: 'Shop at the grocery store to restock household pantry supplies.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['errand', 'economy']
-    },
-    {
-      id: 'visit_bank',
-      label: 'Visit Bank',
-      description: 'Check savings, collect small interest/relief cushion, or handle errands at the bank.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['finance', 'economy']
-    },
-    {
-      id: 'clinic_visit',
-      label: 'Visit Clinic',
-      description: 'Receive medical care and rest at the clinic to recover health.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['health']
-    },
-    {
-      id: 'help_neighbor',
-      label: 'Help a Neighbor',
-      description: 'Bring groceries, cover a meal, check in, or tutor a fellow resident in need.',
-      paramsSchema: { targetResidentId: 'string', helpKind: 'string?', buildingId: 'string?', durationMin: 'number?' },
-      tags: ['social', 'altruism']
-    },
-    {
-      id: 'invite_hangout',
-      label: 'Join Friend at Venue',
-      description: 'Meet an acquaintance or friend at an open town venue to socialize.',
-      paramsSchema: { targetResidentId: 'string', buildingId: 'string', durationMin: 'number?' },
-      tags: ['social']
-    },
-    {
-      id: 'mend_friendship',
-      label: 'Mend Strained Tie',
-      description: 'Seek out a strained neighbor to clear the air and reconcile.',
-      paramsSchema: { targetResidentId: 'string', buildingId: 'string?', durationMin: 'number?' },
-      tags: ['social']
-    },
-    {
-      id: 'study_or_read',
-      label: 'Study or Read',
-      description: 'Read books at the library or attend an open college study session.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['education', 'culture']
-    },
-    {
-      id: 'watch_movie',
-      label: 'Watch a Film',
-      description: 'Enjoy a screening at the cinema (buys a ticket).',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['entertainment', 'economy']
-    },
-    {
-      id: 'visit_workshop',
-      label: 'Visit Workshop',
-      description: 'Stop by the workshop for practical repairs, hardware, or shop chat.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['utility', 'errand']
-    },
-    {
-      id: 'civic_errand',
-      label: 'Town Hall Errand',
-      description: 'Check the bulletin board or civic notices at Town Hall (or relief desk).',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['civic']
-    },
-    {
-      id: 'stroll_park',
-      label: 'Stroll Outdoors / Park',
-      description: 'Walk through the park or people-watch along Main Avenue.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['outdoors']
-    },
-    {
-      id: 'shelter_from_weather',
-      label: 'Shelter Indoors',
-      description: 'Duck into an open indoor building or home when rain or storms hit.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['weather', 'safety']
-    },
-    {
-      id: 'respond_to_event',
-      label: 'Respond to Town Event',
-      description: 'Repair outage/storm damage, greet an unexpected visitor, or claim an orchard crate.',
-      paramsSchema: { eventKind: 'string', buildingId: 'string', durationMin: 'number?' },
-      tags: ['event', 'civic']
-    },
-    {
-      id: 'request_favor',
-      label: 'Request a Favor',
-      description: 'Ask a neighbor for groceries, meal cover, or career mentoring.',
-      paramsSchema: { targetResidentId: 'string', favorKind: 'string?', buildingId: 'string?', durationMin: 'number?' },
-      tags: ['social', 'favor']
-    },
-    {
-      id: 'repay_favor',
-      label: 'Repay an Owed Favor',
-      description: 'Seek out a neighbor who helped earlier and repay the favor with cash, groceries, or a treat.',
-      paramsSchema: { targetResidentId: 'string', commitmentId: 'string?', buildingId: 'string?', durationMin: 'number?' },
-      tags: ['social', 'favor']
-    },
-    {
-      id: 'train_for_career',
-      label: 'Train for Career Change',
-      description: 'Attend college seminars, shadow at a target workplace, study manuals, or finalize a role transition.',
-      paramsSchema: { buildingId: 'string', trainingGoal: 'string?', trainingMode: 'string?', durationMin: 'number?' },
-      tags: ['career', 'education']
-    },
-    {
-      id: 'build_structure',
-      label: 'Build Structure',
-      description: 'Work on an active settlement construction site to frame, roof, and complete a new building.',
-      paramsSchema: { buildingId: 'string', durationMin: 'number?' },
-      tags: ['build', 'work']
-    },
-    {
-      id: 'attend_meetup',
-      label: 'Keep Scheduled Meetup',
-      description: 'Travel to an agreed town venue or waterfront spot to meet a friend or partner at the scheduled time.',
-      paramsSchema: { meetupId: 'string', placeId: 'string', companionId: 'string', isNature: 'boolean?', durationMin: 'number?' },
-      tags: ['social', 'commitment']
-    },
-    {
-      id: 'tend_garden',
-      label: 'Tend Community Garden',
-      description: 'Plant seasonal crops or wild cuttings, water raised beds, harvest ripe produce, or visit the roadside share stand.',
-      paramsSchema: { buildingId: 'string', gardenMode: 'string?', plotIdx: 'number?', durationMin: 'number?' },
-      tags: ['outdoors', 'food', 'community']
-    }
-  ]);
-
   function resolveBuilding(sim, buildingId, fallbackType) {
     if (buildingId && sim.buildingById[buildingId]) return sim.buildingById[buildingId];
     if (fallbackType && sim.buildingsByType[fallbackType] && sim.buildingsByType[fallbackType].length > 0) {
@@ -8623,110 +8834,22 @@
     return null;
   }
 
+  // Expose the previous entry point for consumers while keeping the catalog
+  // free of the simulation object. Dynamic checks remain in their domain.
   function getAvailableActions(sim, res) {
-    const actions = [];
-    const home = sim.buildingById[res.homeId];
-    if (home) {
-      actions.push({ actionId: 'sleep_at_home', params: { buildingId: home.id } });
-      actions.push({ actionId: 'rest_at_home', params: { buildingId: home.id } });
-      const hh = sim.state.households[home.id];
-      if (hh && hh.groceries > 8) {
-        actions.push({ actionId: 'cook_at_home', params: { buildingId: home.id } });
+    return IdleTown.ActivityCatalog.listCandidates(res, {
+      buildingById: sim.buildingById,
+      buildingsByType: sim.buildingsByType,
+      buildings: sim.town.buildings,
+      households: sim.state.households,
+      residents: sim.residents,
+      isOpen: function (b) { return sim.isBuildingOpen(b); },
+      canBuyCar: function (r, b) { return Cars.canBuy(sim, r, b); },
+      canAssembleCar: function (r, b) { return Cars.canAssemble(sim, r, b); },
+      outdoorCandidates: function (r) {
+        return IdleTown.Nature.optionsFor(sim, r).map(function (option) { return option.intent; });
       }
-    }
-
-    const bList = sim.town.buildings;
-    for (let i = 0; i < bList.length; i++) {
-      const b = bList[i];
-      if (b.construction && b.construction.active) {
-        actions.push({ actionId: 'build_structure', params: { buildingId: b.id } });
-        continue;
-      }
-      if (!sim.isBuildingOpen(b)) continue;
-      if (b.type === 'bakery' || b.type === 'cafe' || b.type === 'diner' || b.type === 'supply_camp') {
-        actions.push({ actionId: 'buy_meal', params: { buildingId: b.id } });
-      } else if (b.type === 'grocery') {
-        actions.push({ actionId: 'buy_groceries', params: { buildingId: b.id } });
-      } else if (b.type === 'bank') {
-        actions.push({ actionId: 'visit_bank', params: { buildingId: b.id } });
-      } else if (b.type === 'clinic') {
-        actions.push({ actionId: 'clinic_visit', params: { buildingId: b.id } });
-      } else if (b.type === 'library' || b.type === 'college') {
-        actions.push({ actionId: 'study_or_read', params: { buildingId: b.id } });
-      } else if (b.type === 'cinema') {
-        actions.push({ actionId: 'watch_movie', params: { buildingId: b.id } });
-      } else if (b.type === 'dealership') {
-        if (Cars.canBuy(sim, res, b)) actions.push({ actionId: Cars.BUY, params: { buildingId: b.id } });
-        if (Cars.canAssemble(sim, res, b)) actions.push({ actionId: Cars.ASSEMBLE, params: { buildingId: b.id } });
-      } else if (b.type === 'workshop') {
-        actions.push({ actionId: 'visit_workshop', params: { buildingId: b.id } });
-      } else if (b.type === 'town_hall') {
-        actions.push({ actionId: 'civic_errand', params: { buildingId: b.id } });
-      } else if (b.type === 'park' || b.type === 'bus_stop') {
-        actions.push({ actionId: 'stroll_park', params: { buildingId: b.id } });
-      } else if (b.type === 'garden') {
-        actions.push({ actionId: 'tend_garden', params: { buildingId: b.id } });
-      }
-      if (b.enterable && b.category !== 'residential') {
-        actions.push({ actionId: 'shelter_from_weather', params: { buildingId: b.id } });
-      }
-      if (b.condition && b.condition.damaged) {
-        actions.push({ actionId: 'respond_to_event', params: { eventKind: 'repair_damage', buildingId: b.id } });
-      }
-    }
-
-    if (res.workType) {
-      if (res.workType === 'bus_stop') {
-        const bs = (sim.buildingsByType.bus_stop || [])[0];
-        if (bs) actions.push({ actionId: 'commute_by_bus', params: { buildingId: bs.id } });
-      } else {
-        const wb = (res.workBuildingId && sim.buildingById[res.workBuildingId]) || (sim.buildingsByType[res.workType] || [])[0];
-        if (wb && !(wb.construction && wb.construction.active)) {
-          const aid = (res.role === 'Student' || res.role === 'College Student') ? 'attend_class' : 'work_shift';
-          actions.push({ actionId: aid, params: { buildingId: wb.id } });
-        }
-      }
-    }
-
-    for (let i = 0; i < sim.residents.length; i++) {
-      const other = sim.residents[i];
-      if (other.id === res.id || other.state === 'sleeping' || other.state === 'riding_bus') continue;
-      const pid = other.currentPlaceId || other.targetPlaceId;
-      const place = pid ? sim.buildingById[pid] : null;
-      if (place && sim.isBuildingOpen(place)) {
-        const rel = res.relationships[other.id];
-        if (rel && rel.status === 'strained') {
-          actions.push({ actionId: 'mend_friendship', params: { targetResidentId: other.id, buildingId: place.id } });
-        } else {
-          actions.push({ actionId: 'invite_hangout', params: { targetResidentId: other.id, buildingId: place.id } });
-        }
-      }
-      actions.push({ actionId: 'help_neighbor', params: { targetResidentId: other.id, helpKind: 'check_in' } });
-      actions.push({ actionId: 'request_favor', params: { targetResidentId: other.id, favorKind: 'sick_groceries' } });
-    }
-
-    if (res.life && Array.isArray(res.life.commitments)) {
-      for (let i = 0; i < res.life.commitments.length; i++) {
-        const c = res.life.commitments[i];
-        if ((c.status === 'owed' || c.status === 'overdue') && c.role === 'debtor') {
-          actions.push({ actionId: 'repay_favor', params: { targetResidentId: c.otherId, commitmentId: c.id } });
-        }
-      }
-    }
-
-    if (res.life && res.life.career && res.life.career.goalRole && res.life.career.stage !== 'changed') {
-      const college = (sim.buildingsByType.college || [])[0];
-      const lib = (sim.buildingsByType.library || [])[0];
-      const trainB = (college && sim.isBuildingOpen(college)) ? college : (lib && sim.isBuildingOpen(lib)) ? lib : null;
-      if (trainB) {
-        actions.push({
-          actionId: 'train_for_career',
-          params: { buildingId: trainB.id, trainingGoal: res.life.career.goalRole, trainingMode: 'study' }
-        });
-      }
-    }
-
-    return actions.concat(IdleTown.Nature.optionsFor(sim, res).map(function (option) { return option.intent; }));
+    });
   }
 
   function executeAction(sim, res, intent) {
@@ -9148,11 +9271,72 @@
   }
 
   IdleTown.Actions = {
-    ACTION_CATALOG,
+    ACTION_CATALOG: IdleTown.ActivityCatalog.ACTION_CATALOG,
     getAvailableActions,
     executeAction
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
+;
+
+// src/relationshipEngine.js
+(function (root, factory) {
+  'use strict';
+  const library = factory();
+  if (typeof module === 'object' && module.exports) module.exports = library;
+  else (root.IdleTown = root.IdleTown || {}).RelationshipEngine = library;
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+
+  function bound(value, min, max, fallback) {
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+  }
+
+  // Each side is a snapshot of one participant's state and opinion of the
+  // other. Neither the library nor its outputs own any simulation state.
+  function appraise(side, tone, roll, warmth) {
+    const s = side || {};
+    const welcome = tone * 0.48 + (bound(s.sociability, 0, 1, 0.6) - 0.6) * 0.45 +
+      (bound(s.optimism, 0, 1, 0.65) - 0.65) * 0.38 +
+      (bound(s.mood, 0, 100, 60) - 55) / 135 +
+      (bound(s.affinity, 0, 100, 12) - 30) / 165 -
+      (s.stressed ? 0.21 : 0) + (s.neighborly ? 0.12 : 0) + (roll - 0.5) * 0.38;
+    if (welcome < -0.26) {
+      return { reaction: 'awkward', affinityDelta: -2, moodDelta: -2, socialDelta: 5, memoryValence: -1, memoryTag: 'awkward_chat' };
+    }
+    if (welcome < 0.07) {
+      return { reaction: 'neutral', affinityDelta: Math.min(warmth, 3), moodDelta: 3, socialDelta: 12, memoryValence: 0, memoryTag: 'social' };
+    }
+    return { reaction: 'warm', affinityDelta: warmth, moodDelta: 7, socialDelta: 18, memoryValence: 2, memoryTag: 'social' };
+  }
+
+  // A caller supplies the seed-derived samples; identical inputs replay.
+  // Return exactly two ordered effects, never mutate input or infer witnesses.
+  function resolveConversation(input) {
+    const x = input || {};
+    const tone = bound(x.tone, -1, 1, 0.55);
+    const warmth = Math.round(bound(x.warmth, 1, 9, 6));
+    return [
+      appraise(x.initiator, tone, bound(x.initiatorRoll, 0, 1, 0.5), warmth),
+      appraise(x.recipient, tone, bound(x.recipientRoll, 0, 1, 0.5), warmth)
+    ];
+  }
+
+  // Uses the receiver's own recent memories, not the sender's. A single
+  // awkward chat nudges rather than vetoes. Days <= 0 are allowed as seeds.
+  function invitationMultiplier(memories, otherId, day) {
+    if (!Array.isArray(memories) || otherId == null || !Number.isFinite(day)) return 1;
+    let friction = 0;
+    for (let i = 0; i < Math.min(memories.length, 20); i++) {
+      const m = memories[i];
+      if (!m || m.tag !== 'awkward_chat' || m.targetId !== otherId || !Number.isFinite(m.day)) continue;
+      const age = day - m.day;
+      if (age >= 0 && age < 4) friction += (4 - age) / 4;
+    }
+    return 1 - Math.min(0.45, friction * 0.20);
+  }
+
+  return Object.freeze({ resolveConversation, invitationMultiplier });
+});
 ;
 
 // src/life.js
@@ -11456,6 +11640,7 @@
   // --- Career Training & Role Transitions ---
 
   function getCareerCandidate(sim, res) {
+    if (res.role === 'Mayor' || sim.state.governance?.rules?.office?.mayorId === res.id) return null;
     if (!res || res.ageGroup === 'youth' || res.ageGroup === 'senior') return null;
     const life = ensure(res);
     const c = life.career;
@@ -11598,6 +11783,7 @@
   }
 
   function tickCareerTraining(sim, res, place, dtMin) {
+    if (res.role === 'Mayor' || sim.state.governance?.rules?.office?.mayorId === res.id) return false;
     if (!res || !place) return;
     const life = ensure(res);
     const c = life.career;
@@ -11661,6 +11847,7 @@
   }
 
   function completeCareerChange(sim, res, place) {
+    if (res.role === 'Mayor' || sim.state.governance?.rules?.office?.mayorId === res.id) return false;
     const life = ensure(res);
     const c = life.career;
     if (!c.goalRole || c.stage === 'changed') return false;
@@ -12153,6 +12340,16 @@
     const prob = clamp(baseChance + socialBoost, 0.06, 0.55);
     const roll = (pickNumber(sim.state.seed, sim.state.clock.day, 'mtp_chat:' + a.id + ':' + b.id + ':' + Math.floor(sim.state.clock.minutes)) % 1000) / 1000;
     if (roll >= prob) return null;
+
+    const engine = IdleTown.RelationshipEngine;
+    if (engine) {
+      const willingness = engine.invitationMultiplier(b.memories, a.id, sim.state.clock.day);
+      if (willingness < 1) {
+        const replyRoll = (pickNumber(sim.state.seed, sim.state.clock.day,
+          'mtp_reply:' + a.id + ':' + b.id + ':' + Math.floor(sim.state.clock.minutes)) % 1000) / 1000;
+        if (replyRoll >= willingness) return null;
+      }
+    }
 
     return proposeMeetup(sim, a, b, { showBubbles: true });
   }
@@ -14769,6 +14966,1333 @@
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 ;
 
+// src/treasury.js
+(function (global) {
+  'use strict';
+  const IdleTown = (global.IdleTown = global.IdleTown || {});
+
+  const VERSION = '1.0.0';
+  const CHECK_INTERVAL_MIN = 30;
+  const MAX_LEDGER_ENTRIES = 40;
+  const MAX_ROAD_SEGMENTS = 8;
+
+  const CONFIG = Object.freeze({
+    wageTaxRate: 0.06,
+    salesTaxRate: 0.05,
+    propertyUpkeepCottage: 2,
+    propertyUpkeepApartment: 3,
+    realEstateTransferRate: 0.05,
+    safetyFloorCash: 25,
+    propertyTaxFloorCash: 40,
+    roadRepairCost: 18,
+    shelterDailyGrant: 6,
+    reliefTopUpCost: 14
+  });
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function round2(v) {
+    return Math.round((Number(v) || 0) * 100) / 100;
+  }
+
+  function createEmptyTotals() {
+    return {
+      wageTax: 0,
+      salesTax: 0,
+      propertyTax: 0,
+      realEstateFees: 0,
+      rent: 0,
+      deposits: 0,
+      refunds: 0,
+      civicFines: 0,
+      grants: 0,
+      roadRepair: 0,
+      shelterSupport: 0,
+      construction: 0,
+      relief: 0
+    };
+  }
+
+  function createState(saved, initialBalance) {
+    if (saved && typeof saved === 'object') {
+      const copy = JSON.parse(JSON.stringify(saved));
+      return {
+        version: VERSION,
+        balance: Number.isFinite(copy.balance) ? round2(copy.balance) : round2(initialBalance || 180),
+        taxRates: Object.assign({
+          wage: CONFIG.wageTaxRate,
+          sales: CONFIG.salesTaxRate,
+          transfer: CONFIG.realEstateTransferRate
+        }, copy.taxRates || {}),
+        today: Object.assign({
+          day: 1,
+          taxIncome: 0,
+          feeIncome: 0,
+          serviceSpend: 0,
+          constructionSpend: 0,
+          net: 0
+        }, copy.today || {}),
+        totals: Object.assign(createEmptyTotals(), copy.totals || {}),
+        ledger: Array.isArray(copy.ledger) ? copy.ledger.slice(0, MAX_LEDGER_ENTRIES) : [],
+        roadSegments: Array.isArray(copy.roadSegments) ? copy.roadSegments.slice(0, MAX_ROAD_SEGMENTS) : [],
+        roadRepairsCompleted: Math.max(0, Math.floor(copy.roadRepairsCompleted || 0)),
+        nextCheckTimer: Number.isFinite(copy.nextCheckTimer) ? copy.nextCheckTimer : 0,
+        nextEntryId: Math.max(1, Math.floor(copy.nextEntryId || 1)),
+        drawCount: Math.max(0, Math.floor(copy.drawCount || 0))
+      };
+    }
+
+    return {
+      version: VERSION,
+      balance: round2(initialBalance !== undefined ? initialBalance : 180),
+      taxRates: {
+        wage: CONFIG.wageTaxRate,
+        sales: CONFIG.salesTaxRate,
+        transfer: CONFIG.realEstateTransferRate
+      },
+      today: {
+        day: 1,
+        taxIncome: 0,
+        feeIncome: 0,
+        serviceSpend: 0,
+        constructionSpend: 0,
+        net: 0
+      },
+      totals: createEmptyTotals(),
+      ledger: [],
+      roadSegments: [],
+      roadRepairsCompleted: 0,
+      nextCheckTimer: 0,
+      nextEntryId: 1,
+      drawCount: 0
+    };
+  }
+
+  function ensure(sim) {
+    if (!sim || !sim.state) return null;
+    if (!sim.state.treasury) {
+      const startBal = sim.state.settlement && sim.state.settlement.enabled
+        ? sim.state.settlement.townFund
+        : 180;
+      sim.state.treasury = createState(null, startBal);
+    }
+    return sim.state.treasury;
+  }
+
+  function syncSettlementFund(sim, tr) {
+    if (sim && sim.state && sim.state.settlement && sim.state.settlement.enabled) {
+      tr.balance = clamp(round2(tr.balance), 0, 9999);
+      sim.state.settlement.townFund = tr.balance;
+    } else {
+      tr.balance = clamp(round2(tr.balance), 0, 9999);
+    }
+  }
+
+  function pullSettlementFund(sim, tr) {
+    if (sim && sim.state && sim.state.settlement && sim.state.settlement.enabled) {
+      const sf = Number(sim.state.settlement.townFund);
+      if (Number.isFinite(sf)) tr.balance = round2(sf);
+    }
+  }
+
+  function appendLedger(tr, type, category, amount, label, day, timeStr) {
+    const amt = round2(Math.abs(amount));
+    if (amt <= 0) return null;
+    const entry = {
+      id: 'led_' + tr.nextEntryId++,
+      day: day || (tr.today && tr.today.day) || 1,
+      timeStr: timeStr || '08:00',
+      type,
+      category,
+      amount: amt,
+      label: String(label || category),
+      balanceAfter: round2(tr.balance)
+    };
+    tr.ledger.unshift(entry);
+    if (tr.ledger.length > MAX_LEDGER_ENTRIES) {
+      tr.ledger.length = MAX_LEDGER_ENTRIES;
+    }
+    return entry;
+  }
+
+  function credit(sim, amount, category, label, opts) {
+    const tr = ensure(sim);
+    if (!tr || !Number.isFinite(amount) || amount <= 0) return 0;
+    pullSettlementFund(sim, tr);
+    const amt = Math.min(round2(amount), round2(9999 - tr.balance));
+    if (amt <= 0) return 0;
+    tr.balance = clamp(round2(tr.balance + amt), 0, 9999);
+    syncSettlementFund(sim, tr);
+
+    if (tr.totals[category] !== undefined) {
+      tr.totals[category] = round2(tr.totals[category] + amt);
+    }
+    const isTax = category === 'wageTax' || category === 'salesTax' || category === 'propertyTax';
+    if (isTax) tr.today.taxIncome = round2(tr.today.taxIncome + amt);
+    else tr.today.feeIncome = round2(tr.today.feeIncome + amt);
+    tr.today.net = round2(tr.today.net + amt);
+
+    if (!opts || opts.log !== false) {
+      const day = sim.state.clock ? sim.state.clock.day : 1;
+      const timeStr = sim.formatTime ? sim.formatTime() : '08:00';
+      appendLedger(tr, 'income', category, amt, label, day, timeStr);
+    }
+    return amt;
+  }
+
+  function debit(sim, amount, category, label, opts) {
+    const tr = ensure(sim);
+    if (!tr || !Number.isFinite(amount) || amount <= 0) return false;
+    pullSettlementFund(sim, tr);
+    const amt = round2(amount);
+    if (tr.balance < amt && !(opts && opts.allowPartial)) return false;
+    const actual = Math.min(tr.balance, amt);
+    if (actual <= 0) return false;
+
+    tr.balance = clamp(round2(tr.balance - actual), 0, 9999);
+    syncSettlementFund(sim, tr);
+
+    if (tr.totals[category] !== undefined) {
+      tr.totals[category] = round2(tr.totals[category] + actual);
+    }
+    if (category === 'construction') {
+      tr.today.constructionSpend = round2(tr.today.constructionSpend + actual);
+    } else {
+      tr.today.serviceSpend = round2(tr.today.serviceSpend + actual);
+    }
+    tr.today.net = round2(tr.today.net - actual);
+
+    if (!opts || opts.log !== false) {
+      const day = sim.state.clock ? sim.state.clock.day : 1;
+      const timeStr = sim.formatTime ? sim.formatTime() : '08:00';
+      appendLedger(tr, 'expense', category, actual, label, day, timeStr);
+    }
+    return true;
+  }
+
+  /**
+   * Modest, progressive-friendly wage withholding.
+   * Never taxes residents at or below the safety floor ($25).
+   */
+  function collectWageTax(sim, resident, grossWage) {
+    const gross = Math.max(0, round2(grossWage));
+    if (!resident || gross <= 0) return { tax: 0, netWage: gross };
+    const tr = ensure(sim);
+    if (!tr) return { tax: 0, netWage: gross };
+    const projectedCash = (resident.cash || 0) + gross;
+    if (projectedCash <= CONFIG.safetyFloorCash) {
+      return { tax: 0, netWage: gross };
+    }
+    const rate = tr.taxRates && Number.isFinite(tr.taxRates.wage) ? tr.taxRates.wage : CONFIG.wageTaxRate;
+    const rawTax = Math.floor(gross * rate);
+    const maxTax = Math.max(0, Math.floor(projectedCash - CONFIG.safetyFloorCash));
+    const tax = clamp(rawTax, 0, Math.min(maxTax, Math.floor(gross * 0.12)));
+    if (tax > 0) {
+      // Keep individual ledger readable: log aggregated wage taxes at day rollover,
+      // while immediately crediting the balance and daily totals.
+      credit(sim, tax, 'wageTax', 'Local wage contribution', { log: false });
+    }
+    return { tax, netWage: round2(gross - tax) };
+  }
+
+  function collectSalesTax(sim, shopType, salePrice) {
+    const price = Math.max(0, round2(salePrice));
+    if (price <= 0) return 0;
+    const tr = ensure(sim);
+    if (!tr) return 0;
+    const rate = tr.taxRates && Number.isFinite(tr.taxRates.sales) ? tr.taxRates.sales : CONFIG.salesTaxRate;
+    const tax = round2(price * rate);
+    if (tax >= 0.25) {
+      credit(sim, tax, 'salesTax', 'Local market assessment (' + (shopType || 'shop') + ')', { log: false });
+      return tax;
+    }
+    return 0;
+  }
+
+  function recordTransferFee(sim, salePrice, buildingName) {
+    const tr = ensure(sim);
+    if (!tr || !Number.isFinite(salePrice) || salePrice <= 0) return 0;
+    const rate = tr.taxRates && Number.isFinite(tr.taxRates.transfer) ? tr.taxRates.transfer : CONFIG.realEstateTransferRate;
+    const fee = Math.max(1, Math.round(salePrice * rate));
+    credit(sim, fee, 'realEstateFees', 'Deed transfer fee · ' + (buildingName || 'Property'));
+    return fee;
+  }
+
+  function recordCivicFine(sim, amount, reason) {
+    const amt = Math.max(0, Math.round(amount || 0));
+    if (amt <= 0) return 0;
+    credit(sim, amt, 'civicFines', reason || 'Community restitution');
+    return amt;
+  }
+
+  function recordConstructionSpend(sim, amount, buildingName) {
+    const tr = ensure(sim);
+    if (!tr || !Number.isFinite(amount) || amount <= 0) return;
+    // Settlement.siteNewBuilding already deducted from townFund; align ledger without double-debiting.
+    pullSettlementFund(sim, tr);
+    const amt = round2(amount);
+    tr.totals.construction = round2(tr.totals.construction + amt);
+    tr.today.constructionSpend = round2(tr.today.constructionSpend + amt);
+    tr.today.net = round2(tr.today.net - amt);
+    const day = sim.state.clock ? sim.state.clock.day : 1;
+    const timeStr = sim.formatTime ? sim.formatTime() : '08:00';
+    appendLedger(tr, 'expense', 'construction', amt, 'Civic build · ' + (buildingName || 'Project'), day, timeStr);
+  }
+
+  function getRoadQuality(state) {
+    if (!state || !Array.isArray(state.roadSegments)) return 100;
+    let penalty = 0;
+    for (let i = 0; i < state.roadSegments.length; i++) {
+      const seg = state.roadSegments[i];
+      if (!seg) continue;
+      penalty += seg.status === 'repairing' ? 4 : (seg.severity === 2 ? 10 : 7);
+    }
+    return clamp(100 - penalty, 45, 100);
+  }
+
+  function getRoadSpeedMultiplier(state) {
+    const q = getRoadQuality(state);
+    return round2(0.82 + (q / 100) * 0.18);
+  }
+
+  function pickRoadTileForWear(sim, rng) {
+    const town = sim && sim.town;
+    const PF = IdleTown.Pathfinding;
+    const Streets = IdleTown.Streets;
+    if (!town || !town.grid || !PF) return null;
+    const tr = ensure(sim);
+    const existing = new Set((tr.roadSegments || []).map(function (s) { return s.x + ',' + s.y; }));
+
+    // Sample up to 24 road tiles near buildings/main road without full-map scan
+    const candidates = [];
+    const mainY = town.mainRoadY || Math.floor(town.height * 0.5);
+    const buildings = town.buildings || [];
+    for (let i = 0; i < buildings.length && candidates.length < 18; i++) {
+      const b = buildings[i];
+      if (!b || !b.doorTile) continue;
+      const front = Streets && Streets.getBuildingFrontage ? Streets.getBuildingFrontage(town, b) : null;
+      if (front && !existing.has(front.x + ',' + front.y)) {
+        candidates.push({ x: front.x, y: front.y });
+      }
+    }
+    const cx = town.centerX || Math.floor(town.width * 0.5);
+    for (let dx = -18; dx <= 18; dx += 4) {
+      const x = clamp(cx + dx, 4, town.width - 5);
+      const t = town.grid[mainY] && town.grid[mainY][x];
+      if ((t === PF.TILE.ROAD || (Streets && Streets.isLocalStreet && Streets.isLocalStreet(t))) && !existing.has(x + ',' + mainY)) {
+        candidates.push({ x, y: mainY });
+      }
+    }
+    if (candidates.length === 0) return null;
+    return rng.pick(candidates);
+  }
+
+  function spawnRoadWear(sim, rng) {
+    const tr = ensure(sim);
+    if (!tr || tr.roadSegments.length >= MAX_ROAD_SEGMENTS) return null;
+    const tile = pickRoadTileForWear(sim, rng);
+    if (!tile) return null;
+    const district = IdleTown.Settlement && IdleTown.Settlement.getNeighborhoodName
+      ? IdleTown.Settlement.getNeighborhoodName(sim.town, tile.x, tile.y)
+      : 'Downtown';
+    const wet = sim.weather && (sim.weather.isWet() || sim.weather.isSnow());
+    const seg = {
+      id: 'road_' + tr.nextEntryId++,
+      x: tile.x,
+      y: tile.y,
+      district,
+      severity: wet ? 2 : 1,
+      reportedDay: sim.state.clock ? sim.state.clock.day : 1,
+      status: 'worn',
+      progress: 0
+    };
+    tr.roadSegments.push(seg);
+    if (sim.addChronicle && tr.roadSegments.length <= 3) {
+      sim.addChronicle('Street wear reported along ' + district + ' — queued for public road repair.', 'town');
+    }
+    return seg;
+  }
+
+  function step(sim, dtMin) {
+    const tr = ensure(sim);
+    if (!tr || !sim.state) return;
+    tr.nextCheckTimer = (tr.nextCheckTimer || 0) + dtMin;
+    if (tr.nextCheckTimer < CHECK_INTERVAL_MIN) return;
+    const elapsed = tr.nextCheckTimer;
+    tr.nextCheckTimer = tr.nextCheckTimer % CHECK_INTERVAL_MIN;
+
+    pullSettlementFund(sim, tr);
+    if (!tr.roadSegments.length) return;
+
+    // 1. Advance any active road repair
+    let activeRepair = null;
+    for (let i = 0; i < tr.roadSegments.length; i++) {
+      if (tr.roadSegments[i].status === 'repairing') {
+        activeRepair = tr.roadSegments[i];
+        break;
+      }
+    }
+
+    if (activeRepair) {
+      const hasCrew = sim.residents.some(function (r) {
+        return r.role === 'Builder' || r.role === 'Mechanic';
+      });
+      const rate = hasCrew ? 1.4 : 0.85;
+      activeRepair.progress = clamp((activeRepair.progress || 0) + elapsed * rate, 0, 100);
+      if (activeRepair.progress >= 100) {
+        const idx = tr.roadSegments.indexOf(activeRepair);
+        if (idx !== -1) tr.roadSegments.splice(idx, 1);
+        tr.roadRepairsCompleted += 1;
+        // Pay a small repair stipend to an available Builder or Mechanic
+        const crew = sim.residents.find(function (r) {
+          return (r.role === 'Mechanic' || r.role === 'Builder') && r.state !== 'riding_bus';
+        });
+        if (crew) {
+          crew.cash = round2((crew.cash || 0) + 8);
+          crew.earnedToday = round2((crew.earnedToday || 0) + 8);
+          if (sim.pushMemory) {
+            sim.pushMemory(crew, 'Patched a worn road in ' + activeRepair.district + ' (+$8 public works pay).', { tag: 'economy', valence: 2 });
+          }
+        }
+        if (sim.addChronicle) {
+          sim.addChronicle('Public works finished road repairs in ' + activeRepair.district + ' (road quality ' + getRoadQuality(tr) + '%).', 'town');
+        }
+        if (sim.pushMoment && tr.roadRepairsCompleted % 2 === 1) {
+          sim.pushMoment('Roads repaired in ' + activeRepair.district + '!', '🛣', 'town', null);
+        }
+      }
+      return;
+    }
+
+    // 2. Dispatch next worn road segment if treasury can afford it
+    const nextWorn = tr.roadSegments.find(function (s) { return s.status === 'worn'; });
+    if (nextWorn && tr.balance >= CONFIG.roadRepairCost) {
+      const ok = debit(sim, CONFIG.roadRepairCost, 'roadRepair', 'Road repair · ' + nextWorn.district);
+      if (ok) {
+        nextWorn.status = 'repairing';
+        nextWorn.progress = 15;
+        if (sim.dispatchUtilityTruckTo && sim.state.vehicles && sim.state.vehicles.utility_truck && !sim.state.vehicles.utility_truck.active) {
+          sim.dispatchUtilityTruckTo({doorTile:{x:nextWorn.x, y:nextWorn.y}});
+        }
+      }
+    }
+  }
+
+  function newDay(sim) {
+    const tr = ensure(sim);
+    if (!tr || !sim.state) return;
+    pullSettlementFund(sim, tr);
+    const day = sim.state.clock ? sim.state.clock.day : 1;
+    const prevDay = tr.today ? tr.today.day : Math.max(1, day - 1);
+
+    // Summarize yesterday's accumulated wage & sales taxes into one clean ledger line
+    if (tr.today && tr.today.taxIncome > 0) {
+      appendLedger(tr, 'income', 'wageTax', tr.today.taxIncome, 'Day ' + prevDay + ' local wage & market taxes', prevDay, '23:55');
+    }
+
+    tr.today = {
+      day,
+      taxIncome: 0,
+      feeIncome: 0,
+      serviceSpend: 0,
+      constructionSpend: 0,
+      net: 0
+    };
+
+    // 1. Collect modest property upkeep from private homeowners above safety floor
+    const hm = sim.state.housingMarket;
+    if (hm && hm.properties) {
+      let propTaxTotal = 0;
+      for (const bid in hm.properties) {
+        const prop = hm.properties[bid];
+        if (!prop || prop.tenure !== 'owned' || !prop.ownerId) continue;
+        const owner = sim.residentById && sim.residentById[prop.ownerId];
+        if (!owner || (owner.cash || 0) <= CONFIG.propertyTaxFloorCash) continue;
+        const b = sim.buildingById && sim.buildingById[bid];
+        const due = Math.min(Math.floor(owner.cash - CONFIG.propertyTaxFloorCash),
+          (b && b.type === 'apartments') ? CONFIG.propertyUpkeepApartment : CONFIG.propertyUpkeepCottage);
+        if (due <= 0) continue;
+        owner.cash = round2(owner.cash - due);
+        owner.spentToday = round2((owner.spentToday || 0) + due);
+        propTaxTotal += due;
+      }
+      if (propTaxTotal > 0) {
+        credit(sim, propTaxTotal, 'propertyTax', 'Neighborhood property upkeep');
+      }
+    }
+
+    // 2. Fund Community Shelter operations if built
+    const shelters = (sim.buildingsByType && sim.buildingsByType.shelter) || [];
+    const activeShelter = shelters.find(function (b) { return !(b.construction && b.construction.active); });
+    if (activeShelter && tr.balance >= CONFIG.shelterDailyGrant + 15) {
+      debit(sim, CONFIG.shelterDailyGrant, 'shelterSupport', 'Daily support · ' + activeShelter.name);
+    }
+
+    // 3. Top up town relief fund from treasury when relief runs low and treasury is healthy
+    if (sim.state.economy && sim.state.economy.townReliefFund < 100 && tr.balance >= 80) {
+      if (debit(sim, CONFIG.reliefTopUpCost, 'relief', 'Community relief fund top-up')) {
+        sim.state.economy.townReliefFund = Math.min(240, sim.state.economy.townReliefFund + CONFIG.reliefTopUpCost);
+      }
+    }
+
+    // 4. Modest regional trade grant (smaller than legacy flat grant so taxes matter)
+    if (sim.state.settlement && sim.state.settlement.enabled) {
+      const grant = round2(10 + sim.residents.length * 1.1);
+      credit(sim, grant, 'grants', 'Regional trade & charter grant');
+    }
+
+    // 5. Scheduled road wear check (deterministic seeded draw, no per-frame cost)
+    tr.drawCount = (tr.drawCount || 0) + 1;
+    const rng = IdleTown.RNG
+      ? IdleTown.RNG.createRNG(((sim.state.seed || 1) ^ Math.imul(tr.drawCount, 0x85ebca6b)) >>> 0)
+      : sim.rng;
+    if (rng) {
+      const cars = sim.residents.filter(function (r) { return !!r.car; }).length;
+      const wet = sim.weather && (sim.weather.isWet() || sim.weather.isSnow());
+      const wearChance = clamp(0.18 + cars * 0.03 + (wet ? 0.16 : 0), 0.18, 0.65);
+      if (day >= 2 && rng.chance(wearChance)) {
+        spawnRoadWear(sim, rng);
+      }
+    }
+  }
+
+  /**
+   * Read-only, aggregate-only budget snapshot for Town Hall report.
+   * Never includes resident IDs or private cash balances.
+   */
+  function getReport(state) {
+    const tr = state && typeof state === 'object' ? state : createState();
+    const worn = (tr.roadSegments || []).filter(function (s) { return s && s.status === 'worn'; }).length;
+    const repairing = (tr.roadSegments || []).filter(function (s) { return s && s.status === 'repairing'; }).length;
+    return {
+      balance: Math.round(tr.balance || 0),
+      wageTaxRatePct: Math.round(((tr.taxRates && tr.taxRates.wage) || CONFIG.wageTaxRate) * 100),
+      salesTaxRatePct: Math.round(((tr.taxRates && tr.taxRates.sales) || CONFIG.salesTaxRate) * 100),
+      dailyTaxIncome: Math.round((tr.today && tr.today.taxIncome) || 0),
+      dailyFeeIncome: Math.round((tr.today && tr.today.feeIncome) || 0),
+      dailyServiceSpend: Math.round(((tr.today && tr.today.serviceSpend) || 0) + ((tr.today && tr.today.constructionSpend) || 0)),
+      netToday: Math.round((tr.today && tr.today.net) || 0),
+      totalTaxRevenue: Math.round(((tr.totals && tr.totals.wageTax) || 0) + ((tr.totals && tr.totals.salesTax) || 0) + ((tr.totals && tr.totals.propertyTax) || 0)),
+      totalRoadSpend: Math.round((tr.totals && tr.totals.roadRepair) || 0),
+      totalShelterSpend: Math.round((tr.totals && tr.totals.shelterSupport) || 0),
+      roadQualityPct: getRoadQuality(tr),
+      damagedRoads: worn,
+      repairingRoads: repairing,
+      roadRepairsCompleted: Math.floor(tr.roadRepairsCompleted || 0),
+      recentLedger: (tr.ledger || []).slice(0, 6).map(function (e) {
+        return {
+          day: e.day,
+          timeStr: e.timeStr,
+          type: e.type,
+          category: e.category,
+          amount: Math.round(e.amount),
+          label: e.label
+        };
+      })
+    };
+  }
+
+  IdleTown.Treasury = {
+    VERSION,
+    CONFIG,
+    createState,
+    ensure,
+    credit,
+    debit,
+    collectWageTax,
+    collectSalesTax,
+    recordTransferFee,
+    recordCivicFine,
+    recordConstructionSpend,
+    getRoadQuality,
+    getRoadSpeedMultiplier,
+    spawnRoadWear,
+    step,
+    newDay,
+    getReport
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+;
+
+// src/housingMarket.js
+(function (global) {
+  'use strict';
+  const IdleTown = (global.IdleTown = global.IdleTown || {});
+
+  const VERSION = '1.0.0';
+  const MAX_TRANSACTIONS = 16;
+
+  const CONFIG = Object.freeze({
+    homeBaseValue: 92,
+    apartmentBaseValue: 136,
+    homeDailyRent: 5,
+    apartmentDailyRent: 4,
+    roommateMinRent: 2,
+    buyerCushion: 22,
+    contractorDownPayment: 40,
+    contractorMinCash: 108,
+    shelterExitCash: 34,
+    shelterCapacity: 6
+  });
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function round2(v) {
+    return Math.round((Number(v) || 0) * 100) / 100;
+  }
+
+  function createState(saved) {
+    if (saved && typeof saved === 'object') {
+      const copy = JSON.parse(JSON.stringify(saved));
+      return {
+        version: VERSION,
+        properties: (copy.properties && typeof copy.properties === 'object') ? copy.properties : {},
+        recentTransactions: Array.isArray(copy.recentTransactions) ? copy.recentTransactions.slice(0, MAX_TRANSACTIONS) : [],
+        totalSales: Math.max(0, Math.floor(copy.totalSales || 0)),
+        totalCustomBuilds: Math.max(0, Math.floor(copy.totalCustomBuilds || 0)),
+        totalRoommateMatches: Math.max(0, Math.floor(copy.totalRoommateMatches || 0)),
+        totalShelterTransitions: Math.max(0, Math.floor(copy.totalShelterTransitions || 0)),
+        totalShelterGraduations: Math.max(0, Math.floor(copy.totalShelterGraduations || 0)),
+        shelterDemand: Math.max(0, Math.floor(copy.shelterDemand || 0)),
+        nextTxId: Math.max(1, Math.floor(copy.nextTxId || 1))
+      };
+    }
+    return {
+      version: VERSION,
+      properties: {},
+      recentTransactions: [],
+      totalSales: 0,
+      totalCustomBuilds: 0,
+      totalRoommateMatches: 0,
+      totalShelterTransitions: 0,
+      totalShelterGraduations: 0,
+      shelterDemand: 0,
+      nextTxId: 1
+    };
+  }
+
+  function ensure(sim) {
+    if (!sim || !sim.state) return null;
+    if (!sim.state.housingMarket) {
+      sim.state.housingMarket = createState(null);
+    }
+    return sim.state.housingMarket;
+  }
+
+  function getDistrict(sim, b) {
+    if (!sim || !sim.town || !b) return 'Downtown';
+    if (IdleTown.Settlement && IdleTown.Settlement.getNeighborhoodName) {
+      return IdleTown.Settlement.getNeighborhoodName(sim.town, b.x + b.w * 0.5, b.y + b.h * 0.5);
+    }
+    return 'Downtown';
+  }
+
+  function isResidentialBuilding(b) {
+    return !!(b && (b.type === 'home' || b.type === 'apartments' || b.type === 'shelter'));
+  }
+
+  function getBuildingCapacity(b) {
+    if (!b) return 0;
+    if (b.type === 'shelter') return CONFIG.shelterCapacity;
+    if (IdleTown.Settlement && IdleTown.Settlement.HOUSING_CAPACITY && IdleTown.Settlement.HOUSING_CAPACITY[b.type]) {
+      return IdleTown.Settlement.HOUSING_CAPACITY[b.type];
+    }
+    return b.type === 'apartments' ? 6 : b.type === 'home' ? 3 : 0;
+  }
+
+  function computeMarketValue(sim, b) {
+    if (!b || b.type === 'shelter') return 0;
+    const base = b.type === 'apartments' ? CONFIG.apartmentBaseValue : CONFIG.homeBaseValue;
+    const pop = (sim && sim.residents) ? sim.residents.length : 5;
+    const popBonus = Math.min(28, Math.floor(pop * 0.45));
+    const roadQuality = (IdleTown.Treasury && sim && sim.state && sim.state.treasury)
+      ? IdleTown.Treasury.getRoadQuality(sim.state.treasury)
+      : 100;
+    const roadMod = Math.round((roadQuality - 80) * 0.25);
+    const district = getDistrict(sim, b);
+    const districtMod = district === 'Downtown' ? 6 : 2;
+    return clamp(base + popBonus + roadMod + districtMod, 68, 195);
+  }
+
+  function syncProperties(sim) {
+    const hm = ensure(sim);
+    if (!hm || !sim.town || !Array.isArray(sim.town.buildings)) return hm;
+
+    const validIds = {};
+    for (let i = 0; i < sim.town.buildings.length; i++) {
+      const b = sim.town.buildings[i];
+      if (!isResidentialBuilding(b)) continue;
+      validIds[b.id] = true;
+      const existing = hm.properties[b.id];
+      const district = getDistrict(sim, b);
+      const marketValue = computeMarketValue(sim, b);
+
+      if (!existing) {
+        hm.properties[b.id] = {
+          buildingId: b.id,
+          type: b.type,
+          district,
+          tenure: b.type === 'shelter' ? 'shelter' : 'community',
+          ownerId: null,
+          ownerName: null,
+          commissionedById: null,
+          marketValue,
+          askingPrice: null,
+          dailyRent: b.type === 'shelter' ? 0 : (b.type === 'apartments' ? CONFIG.apartmentDailyRent : CONFIG.homeDailyRent),
+          listedDay: null,
+          lastSaleDay: null,
+          lastSalePrice: null
+        };
+      } else {
+        existing.district = district;
+        existing.marketValue = marketValue;
+        if (existing.tenure === 'for_sale' && !existing.askingPrice) {
+          existing.askingPrice = marketValue;
+        }
+        // Clear stale owner references if resident no longer exists
+        if (existing.ownerId && sim.residentById && !sim.residentById[existing.ownerId]) {
+          existing.ownerId = null;
+          existing.ownerName = null;
+          existing.tenure = b.type === 'shelter' ? 'shelter' : 'community';
+        }
+      }
+    }
+
+    for (const bid in hm.properties) {
+      if (!validIds[bid]) delete hm.properties[bid];
+    }
+    return hm;
+  }
+
+  function getProperty(sim, buildingId) {
+    const hm = ensure(sim);
+    if (!hm || !buildingId) return null;
+    if (!hm.properties[buildingId]) syncProperties(sim);
+    return hm.properties[buildingId] || null;
+  }
+
+  function getResidentsInBuilding(sim, buildingId) {
+    const out = [];
+    if (!sim || !Array.isArray(sim.residents)) return out;
+    for (let i = 0; i < sim.residents.length; i++) {
+      if (sim.residents[i].homeId === buildingId) out.push(sim.residents[i]);
+    }
+    return out;
+  }
+
+  function getRentShareForResident(sim, res, building) {
+    if (!sim || !res || !building) return 0;
+    if (building.type === 'shelter') return 0;
+    const prop = getProperty(sim, building.id);
+    if (!prop) return 0;
+    if (prop.ownerId && prop.ownerId === res.id) return 0;
+
+    const occupants = getResidentsInBuilding(sim, building.id);
+    const roommates = occupants.filter(function (o) { return !prop.ownerId || o.id !== prop.ownerId; }).length;
+    if (building.type === 'home') {
+      if (roommates >= 2) return Math.max(CONFIG.roommateMinRent, Math.round(prop.dailyRent / Math.min(3, roommates) + 0.5));
+      return prop.dailyRent;
+    }
+    // Apartments: sharing with neighbors/roommates lowers per-room cost
+    return roommates >= 2 ? Math.max(CONFIG.roommateMinRent, prop.dailyRent - 1) : prop.dailyRent;
+  }
+
+  function getResidentHousingStatus(sim, res) {
+    if (!sim || !res) return { status: 'renter', label: 'Tenant', dailyRent: 0, roommates: 0 };
+    const home = sim.buildingById && sim.buildingById[res.homeId];
+    if (!home) return { status: 'unhoused', label: 'Seeking housing', dailyRent: 0, roommates: 0 };
+    if (home.type === 'shelter') {
+      return { status: 'shelter', label: 'Shelter guest', dailyRent: 0, roommates: Math.max(0, getResidentsInBuilding(sim, home.id).length - 1) };
+    }
+    const prop = getProperty(sim, home.id);
+    const occ = getResidentsInBuilding(sim, home.id);
+    const roommates = Math.max(0, occ.length - 1);
+    if (prop && prop.ownerId === res.id) {
+      return { status: 'owner', label: roommates > 0 ? 'Homeowner (hosting roommates)' : 'Homeowner', dailyRent: 0, roommates };
+    }
+    const share = getRentShareForResident(sim, res, home);
+    return {
+      status: roommates > 0 ? 'roommate' : 'renter',
+      label: roommates > 0 ? ('Roommate · $' + share + '/day') : ('Renter · $' + share + '/day'),
+      dailyRent: share,
+      roommates
+    };
+  }
+
+  function recordTransaction(hm, tx) {
+    hm.recentTransactions.unshift(Object.assign({ id: 'tx_' + hm.nextTxId++ }, tx));
+    if (hm.recentTransactions.length > MAX_TRANSACTIONS) {
+      hm.recentTransactions.length = MAX_TRANSACTIONS;
+    }
+  }
+
+  function moveResidentTo(sim, res, destBuilding, reasonText, kindLabel) {
+    if (!sim || !res || !destBuilding || res.homeId === destBuilding.id) return false;
+    if (destBuilding.construction?.active ||
+        getResidentsInBuilding(sim, destBuilding.id).length >= getBuildingCapacity(destBuilding)) return false;
+    const oldHome = sim.buildingById && sim.buildingById[res.homeId];
+    const oldName = oldHome ? oldHome.name : 'previous place';
+    const destDistrict = getDistrict(sim, destBuilding);
+
+    res.homeId = destBuilding.id;
+    res.rentStressDays = 0;
+    if (IdleTown.Life && IdleTown.Life.ensure) {
+      const life = IdleTown.Life.ensure(res);
+      life.housing.movedCount = (life.housing.movedCount || 0) + 1;
+      life.housing.lastMoveDay = sim.state.clock ? sim.state.clock.day : 1;
+      life.housing.previousHomeName = oldName;
+      IdleTown.Life.turn(sim, res, 'housing', 'Moved to ' + destBuilding.name + ' (' + destDistrict + ').', {
+        label: kindLabel || 'Housing',
+        why: reasonText,
+        placeId: destBuilding.id
+      });
+    }
+    if (sim.pushMemory) {
+      sim.pushMemory(res, reasonText, { tag: 'housing', placeId: destBuilding.id, valence: destBuilding.type === 'shelter' ? 0 : 2 });
+    }
+    // Warmly connect with new roommates if any
+    const mates = getResidentsInBuilding(sim, destBuilding.id);
+    for (let i = 0; i < mates.length; i++) {
+      const m = mates[i];
+      if (m.id === res.id) continue;
+      if (!res.relationships[m.id]) {
+        res.relationships[m.id] = { affinity: 32, chats: 0, status: 'neighbor', lastMetDay: sim.state.clock ? sim.state.clock.day : 1 };
+      }
+      if (!m.relationships[res.id]) {
+        m.relationships[res.id] = { affinity: 32, chats: 0, status: 'neighbor', lastMetDay: sim.state.clock ? sim.state.clock.day : 1 };
+      }
+    }
+    return true;
+  }
+
+  function findOpenShelter(sim) {
+    const shelters = (sim.buildingsByType && sim.buildingsByType.shelter) || [];
+    for (let i = 0; i < shelters.length; i++) {
+      const sh = shelters[i];
+      if (sh.construction && sh.construction.active) continue;
+      const used = getResidentsInBuilding(sim, sh.id).length;
+      if (used < getBuildingCapacity(sh)) return sh;
+    }
+    return null;
+  }
+
+  function findCheaperRoommateSpot(sim, res, maxRent) {
+    const candidates = (sim.buildingsByType.apartments || []).concat(sim.buildingsByType.home || []);
+    let best = null;
+    let bestRent = maxRent;
+    for (let i = 0; i < candidates.length; i++) {
+      const b = candidates[i];
+      if (b.id === res.homeId || (b.construction && b.construction.active)) continue;
+      const occ = getResidentsInBuilding(sim, b.id);
+      if (occ.length >= getBuildingCapacity(b)) continue;
+      const prop = getProperty(sim, b.id);
+      if (!prop) continue;
+      // Estimate rent with this resident joining
+      const nonOwners = occ.filter(function (o) { return !prop.ownerId || o.id !== prop.ownerId; }).length + 1;
+      const estRent = b.type === 'home'
+        ? (nonOwners >= 2 ? Math.max(CONFIG.roommateMinRent, Math.round(prop.dailyRent / Math.min(3, nonOwners) + 0.5)) : prop.dailyRent)
+        : (nonOwners >= 2 ? Math.max(CONFIG.roommateMinRent, prop.dailyRent - 1) : prop.dailyRent);
+      if (estRent < bestRent) {
+        bestRent = estRent;
+        best = { building: b, rent: estRent };
+      }
+    }
+    return best;
+  }
+
+  function findAffordableRental(sim, res) {
+    const candidates = (sim.buildingsByType.apartments || []).concat(sim.buildingsByType.home || []);
+    let best = null;
+    let bestScore = -999;
+    for (let i = 0; i < candidates.length; i++) {
+      const b = candidates[i];
+      if (b.construction && b.construction.active) continue;
+      const occ = getResidentsInBuilding(sim, b.id);
+      if (occ.length >= getBuildingCapacity(b)) continue;
+      const score = (b.type === 'apartments' ? 12 : 8) + (occ.length > 0 ? 6 : 0) - occ.length;
+      if (score > bestScore) {
+        bestScore = score;
+        best = b;
+      }
+    }
+    return best;
+  }
+
+  function onBuildingCompleted(sim, b) {
+    const hm = syncProperties(sim);
+    if (!hm || !b || !isResidentialBuilding(b)) return;
+    const prop = hm.properties[b.id];
+    if (!prop) return;
+    if (prop.commissionedById) {
+      const buyer = sim.residentById && sim.residentById[prop.commissionedById];
+      prop.commissionedById = null;
+      if (buyer) {
+        prop.tenure = 'owned';
+        prop.ownerId = buyer.id;
+        prop.ownerName = buyer.name;
+        prop.lastSaleDay = sim.state.clock ? sim.state.clock.day : 1;
+        prop.lastSalePrice = prop.marketValue;
+        const dist = getDistrict(sim, b);
+        moveResidentTo(sim, buyer, b, 'Moved into newly contractor-built home ' + b.name + ' in ' + dist + '.', 'New Homeowner');
+        if (sim.recordLifeMilestone) {
+          sim.recordLifeMilestone(buyer, {
+            kind: 'housing',
+            subtype: 'built_home',
+            importance: 82,
+            dedupeKey: 'built_home:' + b.id,
+            title: 'Built & Moved Into ' + b.name,
+            summary: 'Commissioned local contractors to build ' + b.name + ' in ' + dist + '.',
+            context: 'Funded a $' + CONFIG.contractorDownPayment + ' contractor build and became the homeowner.',
+            placeId: b.id,
+            placeName: b.name
+          });
+        }
+        if (sim.addChronicle) {
+          sim.addChronicle(buyer.firstName + ' moved into their newly contractor-built home, ' + b.name + ' (' + dist + ')!', 'town');
+        }
+      }
+    }
+  }
+
+  function tryCommissionCustomHome(sim, hm) {
+    const st = sim.state.settlement;
+    if (!st || !st.enabled || !IdleTown.Settlement) return false;
+    const activeSites = IdleTown.Settlement.getActiveConstructionSites(sim);
+    if (activeSites.length >= 2) return false;
+
+    const ownedBy = new Set();
+    for (const bid in hm.properties) {
+      if (hm.properties[bid].ownerId) ownedBy.add(hm.properties[bid].ownerId);
+      if (hm.properties[bid].commissionedById) ownedBy.add(hm.properties[bid].commissionedById);
+    }
+
+    const buyer = sim.residents.find(function (r) {
+      return !ownedBy.has(r.id) && (r.cash || 0) >= CONFIG.contractorMinCash && r.state !== 'riding_bus';
+    });
+    if (!buyer) return false;
+
+    // The town supervises lot approval; no payment or ledger entry until a lot is actually secured.
+    const site = IdleTown.Settlement.siteNewBuilding(sim, 'home', buyer.firstName + ' commissioned local contractors to build a new cottage');
+    if (!site) return false;
+    // Contribute contractor down payment after the lot is approved
+    buyer.cash = round2(buyer.cash - CONFIG.contractorDownPayment);
+    buyer.spentToday = round2((buyer.spentToday || 0) + CONFIG.contractorDownPayment);
+    if (IdleTown.Treasury) {
+      IdleTown.Treasury.credit(sim, CONFIG.contractorDownPayment, 'deposits', 'Contractor build deposit');
+    } else {
+      IdleTown.Settlement.addTownFund(sim, CONFIG.contractorDownPayment);
+    }
+
+    syncProperties(sim);
+    const prop = hm.properties[site.id];
+    if (prop) {
+      prop.commissionedById = buyer.id;
+      prop.ownerName = buyer.name;
+    }
+    hm.totalCustomBuilds += 1;
+    recordTransaction(hm, {
+      day: sim.state.clock ? sim.state.clock.day : 1,
+      kind: 'build',
+      buildingId: site.id,
+      buildingName: site.name,
+      district: getDistrict(sim, site),
+      price: CONFIG.contractorDownPayment,
+      summary: buyer.firstName + ' commissioned ' + site.name + ' via local contractors'
+    });
+    return true;
+  }
+
+  function tryRealEstateTransactions(sim, hm) {
+    const day = sim.state.clock ? sim.state.clock.day : 1;
+    const ownedBy = {};
+    for (const bid in hm.properties) {
+      const p = hm.properties[bid];
+      if (p.ownerId) ownedBy[p.ownerId] = bid;
+    }
+
+    // 1. Owners who moved away or are tight on cash list their property for sale
+    for (const bid in hm.properties) {
+      const p = hm.properties[bid];
+      const b = sim.buildingById && sim.buildingById[bid];
+      if (!b || (b.construction && b.construction.active) || b.type === 'shelter') continue;
+      if (p.tenure === 'owned' && p.ownerId) {
+        const owner = sim.residentById[p.ownerId];
+        if (!owner) continue;
+        const livesElsewhere = owner.homeId !== bid;
+        const needsLiquidity = (owner.cash || 0) < 20;
+        if (livesElsewhere || needsLiquidity) {
+          p.tenure = 'for_sale';
+          p.askingPrice = p.marketValue;
+          p.listedDay = day;
+          if (sim.addChronicle) {
+            sim.addChronicle(owner.firstName + ' listed ' + b.name + ' (' + p.district + ') for sale at $' + p.askingPrice + '.', 'town');
+          }
+        }
+      }
+    }
+
+    // 2. Match buyers with listed properties or community-owned homes they can buy
+    let salesToday = 0;
+    for (let i = 0; i < sim.residents.length && salesToday < 2; i++) {
+      const buyer = sim.residents[i];
+      if (ownedBy[buyer.id] || buyer.state === 'riding_bus') continue;
+
+      // Prefer a listed property first, otherwise their own community cottage
+      let targetProp = null;
+      let targetB = null;
+      for (const bid in hm.properties) {
+        const p = hm.properties[bid];
+        const b = sim.buildingById && sim.buildingById[bid];
+        if (!b || (b.construction && b.construction.active) || b.type === 'shelter') continue;
+        if (p.tenure === 'for_sale' && p.ownerId !== buyer.id &&
+            (buyer.homeId === bid || getResidentsInBuilding(sim, bid).length < getBuildingCapacity(b))) {
+          const price = p.askingPrice || p.marketValue;
+          if ((buyer.cash || 0) >= price + CONFIG.buyerCushion) {
+            targetProp = p;
+            targetB = b;
+            break;
+          }
+        }
+      }
+
+      if (!targetProp && buyer.homeId && hm.properties[buyer.homeId]) {
+        const curP = hm.properties[buyer.homeId];
+        const curB = sim.buildingById[buyer.homeId];
+        if (curB && curB.type === 'home' && !(curB.construction && curB.construction.active) &&
+            curP.tenure === 'community' && (buyer.cash || 0) >= curP.marketValue + CONFIG.buyerCushion) {
+          targetProp = curP;
+          targetB = curB;
+        }
+      }
+
+      if (!targetProp || !targetB) continue;
+
+      const price = targetProp.askingPrice || targetProp.marketValue;
+      const prevOwner = targetProp.ownerId ? sim.residentById[targetProp.ownerId] : null;
+      buyer.cash = round2(buyer.cash - price);
+      buyer.spentToday = round2((buyer.spentToday || 0) + price);
+
+      const fee = IdleTown.Treasury ? IdleTown.Treasury.recordTransferFee(sim, price, targetB.name) : Math.max(1, Math.round(price * 0.05));
+      if (prevOwner) {
+        const netProceeds = Math.max(0, round2(price - fee));
+        prevOwner.cash = round2((prevOwner.cash || 0) + netProceeds);
+        prevOwner.earnedToday = round2((prevOwner.earnedToday || 0) + netProceeds);
+        delete ownedBy[prevOwner.id];
+        if (sim.pushMemory) {
+          sim.pushMemory(prevOwner, 'Sold ' + targetB.name + ' to ' + buyer.firstName + ' for $' + price + '.', { tag: 'housing', placeId: targetB.id, valence: 2 });
+        }
+      } else if (IdleTown.Treasury) {
+        // Community property sale proceeds support the Town Treasury
+        const netTown = Math.max(0, round2(price - fee));
+        if (netTown > 0) {
+          IdleTown.Treasury.credit(sim, netTown, 'realEstateFees', 'Municipal home sale · ' + targetB.name);
+        }
+      }
+
+      targetProp.tenure = 'owned';
+      targetProp.ownerId = buyer.id;
+      targetProp.ownerName = buyer.name;
+      targetProp.askingPrice = null;
+      targetProp.listedDay = null;
+      targetProp.lastSaleDay = day;
+      targetProp.lastSalePrice = price;
+      ownedBy[buyer.id] = targetB.id;
+      hm.totalSales += 1;
+      salesToday += 1;
+
+      if (buyer.homeId !== targetB.id) {
+        moveResidentTo(sim, buyer, targetB, 'Purchased ' + targetB.name + ' (' + targetProp.district + ') for $' + price + '.', 'Bought Home');
+      } else if (sim.pushMemory) {
+        sim.pushMemory(buyer, 'Purchased ' + targetB.name + ' (' + targetProp.district + ') for $' + price + '.', { tag: 'housing', placeId: targetB.id, valence: 3 });
+      }
+
+      if (sim.recordLifeMilestone) {
+        sim.recordLifeMilestone(buyer, {
+          kind: 'housing',
+          subtype: 'bought_home',
+          importance: 80,
+          dedupeKey: 'bought_home:' + targetB.id + ':' + day,
+          title: 'Purchased ' + targetB.name,
+          summary: 'Bought ' + targetB.name + ' in ' + targetProp.district + ' for $' + price + (prevOwner ? (' from ' + prevOwner.firstName) : ' through town real-estate services') + '.',
+          context: 'Became a local homeowner (transfer fee $' + fee + ' to town treasury).',
+          placeId: targetB.id,
+          placeName: targetB.name
+        });
+      }
+      if (sim.addChronicle) {
+        sim.addChronicle(buyer.firstName + ' bought ' + targetB.name + ' in ' + targetProp.district + ' for $' + price + '!', 'town');
+      }
+      if (sim.pushMoment) {
+        sim.pushMoment(buyer.firstName + ' bought ' + targetB.name + '!', '🏡', 'town', { type: 'building', id: targetB.id });
+      }
+      recordTransaction(hm, {
+        day,
+        kind: 'sale',
+        buildingId: targetB.id,
+        buildingName: targetB.name,
+        district: targetProp.district,
+        price,
+        summary: buyer.firstName + ' bought ' + targetB.name + ' ($' + price + ')'
+      });
+    }
+
+    // 3. If no home sale happened today, see if a well-saved resident wants a contractor-built cottage
+    if (salesToday === 0) {
+      tryCommissionCustomHome(sim, hm);
+    }
+  }
+
+  function newDay(sim) {
+    const hm = syncProperties(sim);
+    if (!hm || !sim.residents || !sim.residents.length) return;
+    const day = sim.state.clock ? sim.state.clock.day : 1;
+
+    hm.shelterDemand = 0;
+    let municipalRentTotal = 0;
+
+    // 1. Daily rent collection, roommate cost-sharing & shelter safety net
+    for (let i = 0; i < sim.residents.length; i++) {
+      const r = sim.residents[i];
+      const home = sim.buildingById && sim.buildingById[r.homeId];
+      if (!home) continue;
+
+      if (home.type === 'shelter') {
+        // Check if shelter guest has saved enough to graduate into regular housing
+        if ((r.cash || 0) >= CONFIG.shelterExitCash) {
+          const nextHome = findAffordableRental(sim, r);
+          if (nextHome) {
+            const dist = getDistrict(sim, nextHome);
+            moveResidentTo(sim, r, nextHome, 'Saved enough at ' + home.name + ' to move into ' + nextHome.name + ' (' + dist + ').', 'New Lease');
+            hm.totalShelterGraduations += 1;
+            if (sim.addChronicle) {
+              sim.addChronicle(r.firstName + ' saved up at ' + home.name + ' and moved into ' + nextHome.name + ' (' + dist + ')!', 'town');
+            }
+            if (sim.pushMoment) {
+              sim.pushMoment(r.firstName + ' moved from shelter to ' + nextHome.name + '!', '🔑', 'town', { type: 'building', id: nextHome.id });
+            }
+          }
+        }
+        continue;
+      }
+
+      const prop = hm.properties[home.id];
+      if (!prop) continue;
+      if (prop.ownerId === r.id) {
+        r.rentStressDays = 0;
+        continue;
+      }
+
+      const share = getRentShareForResident(sim, r, home);
+      if (share <= 0) continue;
+
+      if ((r.cash || 0) >= share + 8) {
+        r.cash = round2(r.cash - share);
+        r.spentToday = round2((r.spentToday || 0) + share);
+        r.rentStressDays = 0;
+        if (prop.ownerId && sim.residentById[prop.ownerId]) {
+          const owner = sim.residentById[prop.ownerId];
+          owner.cash = round2((owner.cash || 0) + share);
+          owner.earnedToday = round2((owner.earnedToday || 0) + share);
+        } else {
+          municipalRentTotal += share;
+        }
+      } else {
+        // Housing stress: look for cheaper roommate share or Community Shelter
+        r.rentStressDays = (r.rentStressDays || 0) + 1;
+        const roommateSpot = findCheaperRoommateSpot(sim, r, share);
+        if (roommateSpot && (r.cash || 0) >= roommateSpot.rent + 4) {
+          const dist = getDistrict(sim, roommateSpot.building);
+          moveResidentTo(sim, r, roommateSpot.building, 'Matched with roommates at ' + roommateSpot.building.name + ' ($' + roommateSpot.rent + '/day) to keep rent affordable.', 'Roommates');
+          hm.totalRoommateMatches += 1;
+          if (sim.addChronicle) {
+            sim.addChronicle(r.firstName + ' teamed up with roommates at ' + roommateSpot.building.name + ' (' + dist + ') to split rent.', 'town');
+          }
+        } else if (r.rentStressDays >= 2 || (r.cash || 0) < share) {
+          const shelter = findOpenShelter(sim);
+          if (shelter) {
+            moveResidentTo(sim, r, shelter, 'Stayed at ' + shelter.name + ' ($0 rent) while rebuilding savings.', 'Shelter Stay');
+            hm.totalShelterTransitions += 1;
+            if (sim.addChronicle) {
+              sim.addChronicle(r.firstName + ' checked into ' + shelter.name + ' for rent-free support while saving up.', 'town');
+            }
+          } else {
+            hm.shelterDemand += 1;
+            if (IdleTown.Settlement) IdleTown.Settlement.noteUnmetNeed(sim, 'housing');
+          }
+        }
+      }
+    }
+
+    if (municipalRentTotal >= 1 && IdleTown.Treasury) {
+      IdleTown.Treasury.credit(sim, round2(municipalRentTotal), 'rent', 'Day ' + day + ' community housing rent');
+    }
+
+    // 2. Real-estate listings, purchases, and contractor custom builds
+    if (day >= 2) {
+      tryRealEstateTransactions(sim, hm);
+    }
+  }
+
+  /**
+   * On-demand Named Neighborhood directory (never called per-frame).
+   */
+  function getNeighborhoodSummaries(sim) {
+    const hm = syncProperties(sim);
+    const byName = {};
+    const buildings = (sim && sim.town && sim.town.buildings) || [];
+    const resCounts = {};
+    for (let i = 0; i < (sim.residents || []).length; i++) {
+      const hid = sim.residents[i].homeId;
+      resCounts[hid] = (resCounts[hid] || 0) + 1;
+    }
+    const wornByDistrict = {};
+    const roadSegs = (sim.state && sim.state.treasury && sim.state.treasury.roadSegments) || [];
+    for (let i = 0; i < roadSegs.length; i++) {
+      const dn = roadSegs[i].district || 'Downtown';
+      wornByDistrict[dn] = (wornByDistrict[dn] || 0) + 1;
+    }
+
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      const dn = getDistrict(sim, b);
+      if (!byName[dn]) {
+        byName[dn] = {
+          name: dn,
+          buildings: 0,
+          homes: 0,
+          ownedHomes: 0,
+          forSale: 0,
+          shelters: 0,
+          residents: 0,
+          avgValueSum: 0,
+          avgValueCount: 0,
+          wornRoads: wornByDistrict[dn] || 0
+        };
+      }
+      const d = byName[dn];
+      d.buildings += 1;
+      if (b.type === 'shelter') {
+        d.shelters += 1;
+        d.residents += resCounts[b.id] || 0;
+      } else if (b.type === 'home' || b.type === 'apartments') {
+        d.homes += 1;
+        d.residents += resCounts[b.id] || 0;
+        const prop = hm && hm.properties[b.id];
+        if (prop) {
+          if (prop.tenure === 'owned') d.ownedHomes += 1;
+          if (prop.tenure === 'for_sale') d.forSale += 1;
+          if (prop.marketValue > 0) {
+            d.avgValueSum += prop.marketValue;
+            d.avgValueCount += 1;
+          }
+        }
+      }
+    }
+
+    return Object.values(byName).map(function (d) {
+      return {
+        name: d.name,
+        buildings: d.buildings,
+        homes: d.homes,
+        ownedHomes: d.ownedHomes,
+        forSale: d.forSale,
+        shelters: d.shelters,
+        residents: d.residents,
+        avgHomeValue: d.avgValueCount > 0 ? Math.round(d.avgValueSum / d.avgValueCount) : 0,
+        wornRoads: d.wornRoads
+      };
+    }).sort(function (a, b) {
+      if (a.name === 'Downtown') return -1;
+      if (b.name === 'Downtown') return 1;
+      return b.residents - a.residents || b.buildings - a.buildings;
+    });
+  }
+
+  /**
+   * Read-only, aggregate-only housing & neighborhood summary for TownHallReport.
+   * Never includes private cash balances or resident IDs.
+   */
+  function getReport(sim) {
+    const hm = (sim && sim.state && sim.state.housingMarket) ? sim.state.housingMarket : createState();
+    const buildings = (sim && sim.town && sim.town.buildings) || [];
+    const residents = (sim && sim.residents) || [];
+    const counts = {};
+    for (let i = 0; i < residents.length; i++) {
+      const hid = residents[i].homeId;
+      counts[hid] = (counts[hid] || 0) + 1;
+    }
+
+    let totalBeds = 0;
+    let occupiedBeds = 0;
+    let ownedHomes = 0;
+    let rentalUnits = 0;
+    let forSaleListings = 0;
+    let roommateHouseholds = 0;
+    let shelterCapacity = 0;
+    let shelterResidents = 0;
+
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      if (!b || (b.construction && b.construction.active)) continue;
+      if (b.type === 'shelter') {
+        shelterCapacity += getBuildingCapacity(b);
+        shelterResidents += counts[b.id] || 0;
+      } else if (b.type === 'home' || b.type === 'apartments') {
+        const cap = getBuildingCapacity(b);
+        const used = counts[b.id] || 0;
+        totalBeds += cap;
+        occupiedBeds += used;
+        const prop = hm.properties && hm.properties[b.id];
+        if (prop && prop.tenure === 'owned') ownedHomes += 1;
+        else rentalUnits += 1;
+        if (prop && prop.tenure === 'for_sale') forSaleListings += 1;
+        if (used >= 2) roommateHouseholds += 1;
+      }
+    }
+
+    return {
+      totalBeds,
+      occupiedBeds,
+      freeBeds: Math.max(0, totalBeds - occupiedBeds),
+      ownedHomes,
+      rentalUnits,
+      forSaleListings,
+      roommateHouseholds,
+      shelterCapacity,
+      shelterResidents,
+      totalSales: hm.totalSales || 0,
+      totalCustomBuilds: hm.totalCustomBuilds || 0,
+      totalRoommateMatches: hm.totalRoommateMatches || 0,
+      totalShelterGraduations: hm.totalShelterGraduations || 0,
+      neighborhoods: sim && sim.town ? getNeighborhoodSummaries(sim) : []
+    };
+  }
+
+  IdleTown.HousingMarket = {
+    VERSION,
+    CONFIG,
+    createState,
+    ensure,
+    syncProperties,
+    getProperty,
+    getRentShareForResident,
+    getResidentHousingStatus,
+    onBuildingCompleted,
+    placeInShelter(sim, resident) {
+      const shelter = findOpenShelter(sim);
+      return !!shelter && moveResidentTo(sim, resident, shelter, 'Offered a rent-free place to stay while rebuilding savings.', 'Shelter Stay');
+    },
+    newDay,
+    getNeighborhoodSummaries,
+    getReport
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+;
+
 // src/civic.js
 (function (global) {
   'use strict';
@@ -14776,7 +16300,77 @@
   const INTERVAL = 720, COOLDOWN = 7 * 1440;
   const routeValidation = new WeakMap();
   function createState(saved) {
-    return saved ? JSON.parse(JSON.stringify(saved)) : { timer: 0, cooldown: 0, active: null, completed: 0, drawCount: 0 };
+    if (saved) {
+      const copy = JSON.parse(JSON.stringify(saved));
+      if (!copy.outcomes) copy.outcomes = { resolved: copy.completed || 0, unresolved: 0, restitution: 0, diverted: 0 };
+      return copy;
+    }
+    return {
+      timer: 0,
+      cooldown: 0,
+      active: null,
+      completed: 0,
+      drawCount: 0,
+      outcomes: { resolved: 0, unresolved: 0, restitution: 0, diverted: 0 }
+    };
+  }
+
+  /**
+   * Evaluates multiple situational factors for abstract nonviolent offenses.
+   * Never relies on poverty alone: combines emotional strain, social isolation,
+   * strained ties, restlessness/curiosity, outdoor opportunity, and softened
+   * economic pressure.
+   */
+  function evaluateSituationalFactors(sim, r) {
+    const mood = (r.needs && r.needs.mood !== undefined) ? r.needs.mood : 65;
+    const social = (r.needs && r.needs.social !== undefined) ? r.needs.social : 60;
+    const energy = (r.needs && r.needs.energy !== undefined) ? r.needs.energy : 65;
+    const curiosity = (r.traits && r.traits.curiosity !== undefined) ? r.traits.curiosity : 0.5;
+    const quirks = Array.isArray(r.quirks) ? r.quirks : [];
+    const restless = quirks.indexOf('restless') !== -1 || quirks.indexOf('night_owl') !== -1;
+    const grievances = (r.life && Array.isArray(r.life.grievances))
+      ? r.life.grievances.filter(function (g) { return g && g.status === 'active'; }).length
+      : 0;
+    const home = sim && sim.buildingById && sim.buildingById[r.homeId];
+    const inShelter = !!(home && home.type === 'shelter');
+    const rentStress = Math.min(3, r.rentStressDays || 0);
+
+    const factors = [];
+    let weight = 0.6;
+
+    // 1. Emotional / fatigue strain
+    if (mood < 46 || energy < 32) {
+      weight += Math.max(0, 52 - mood) / 95 + (energy < 32 ? 0.18 : 0);
+      factors.push('frayed mood');
+    }
+    // 2. Social isolation or active interpersonal conflict
+    if (grievances > 0) {
+      weight += Math.min(0.6, grievances * 0.28);
+      factors.push('strained neighbor ties');
+    }
+    if (social < 38) {
+      weight += (42 - social) / 110;
+      factors.push('social isolation');
+    }
+    // 3. Temperament & restlessness
+    if (restless || curiosity > 0.72) {
+      weight += (restless ? 0.25 : 0) + curiosity * 0.16;
+      factors.push('restless curiosity');
+    }
+    // 4. Situational opportunity (outdoors near streets)
+    if (!r.indoors) {
+      weight += 0.22;
+      factors.push('unattended street');
+    }
+    // 5. Economic pressure — one modest factor among several, softened by shelter support
+    const cash = r.cash !== undefined ? r.cash : 50;
+    if (!inShelter && (cash < 24 || rentStress > 0)) {
+      weight += Math.min(0.32, Math.max(0, 26 - cash) / 110 + rentStress * 0.08);
+      factors.push('budget pressure');
+    }
+
+    if (factors.length === 0) factors.push('impulsive moment');
+    return { weight: Math.max(0.4, weight), factors: factors.slice(0, 3), housingStress: !inShelter && rentStress > 0 };
   }
   function story(sim, text, resident) {
     sim.addChronicle(text, 'town');
@@ -14816,24 +16410,62 @@
       place = IdleTown.Settlement.siteNewBuilding(sim, 'custody_center', 'A quiet place for community review and support');
     }
     if (!place) return false;
+    const factorInfo = evaluateSituationalFactors(sim, resident);
     const patrol = { route, progress: 0, gridVersion: sim.town.gridVersion || 1,
       x: route[0].x, y: route[0].y, dir: 'right' };
-    civic.active = { residentId: resident.id, witnessId: witness && witness.id, kind: kind === 'theft' ? 'theft' : 'litter', phase: 'reported', remaining: 120, hideout: site ? { x: site.x, y: site.y, name: site.name || 'quiet spot' } : null, patrol, custodyPlaceId: place.id, custodyPlaceName: place.name, supportPlaceId: place.id, supportPlaceName: place.name };
+    civic.active = {
+      residentId: resident.id,
+      witnessId: witness && witness.id,
+      kind: kind === 'theft' ? 'theft' : 'litter',
+      phase: 'reported',
+      remaining: 120,
+      factors: factorInfo.factors,
+      housingStress: factorInfo.housingStress,
+      hideout: site ? { x: site.x, y: site.y, name: site.name || 'quiet spot' } : null,
+      patrol,
+      custodyPlaceId: place.id,
+      custodyPlaceName: place.name,
+      supportPlaceId: place.id,
+      supportPlaceName: place.name
+    };
     civic.cooldown = COOLDOWN;
-    story(sim, 'Neighbors reported a minor ' + civic.active.kind + ' concern. The town is checking in.', resident);
+    story(sim, 'Neighbors reported a minor ' + civic.active.kind + ' concern (' + factorInfo.factors.join(', ') + '). The town patrol is checking in.', resident);
     if (witness) sim.pushMemory(witness, 'Helped bring a community concern to the town’s attention.', { tag: 'daily', valence: 1 });
     return true;
   }
   function inTransit(resident) {
     return resident.state === 'driving' || resident.state === 'waiting_bus' || resident.state === 'riding_bus' || resident.carTrip || resident.boatTrip;
   }
-  function finish(sim, resident, current) {
-    const outcome = current.participated ? 'Took part in cleanup and received support from neighbors.' : 'Received support from neighbors and returned to daily life.';
-    sim.pushMemory(resident, outcome, { tag: 'daily', valence: 2 });
-    sim.recordLifeMilestone(resident, { kind: 'community', subtype: 'supported_reentry', importance: 65, title: 'A Supported Return', summary: outcome, dedupeKey: 'civic:' + sim.state.nextEventId });
-    story(sim, resident.firstName + (current.participated ? ' completed community cleanup' : ' received community support') + ' and returned to daily life.', resident);
-    sim.state.civic.active = null;
-    sim.state.civic.completed = Math.min(999, sim.state.civic.completed + 1);
+  function finish(sim, resident, current, resolutionKind) {
+    const civic = sim.state.civic;
+    if (!civic.outcomes) civic.outcomes = { resolved: 0, unresolved: 0, restitution: 0, diverted: 0 };
+    const mode = resolutionKind || current.resolutionKind || 'resolved_support';
+    let outcome;
+    let chronicleText;
+    if (mode === 'unresolved_closed') {
+      civic.outcomes.unresolved = (civic.outcomes.unresolved || 0) + 1;
+      outcome = 'Patrol checked the block after a minor report; neighbors settled things quietly with no formal charge.';
+      chronicleText = 'The town patrol checked on a minor ' + current.kind + ' report; with no conclusive finding, the case closed quietly.';
+    } else if (mode === 'diverted_to_shelter') {
+      civic.outcomes.diverted = (civic.outcomes.diverted || 0) + 1;
+      outcome = 'Connected with community shelter and neighbor support instead of detention.';
+      chronicleText = resident.firstName + ' was connected with community shelter and relief support rather than formal detention.';
+    } else if (mode === 'restitution_plan') {
+      civic.outcomes.restitution = (civic.outcomes.restitution || 0) + 1;
+      outcome = 'Paid modest community restitution and returned to daily life on good terms.';
+      chronicleText = resident.firstName + ' completed a $8 community restitution plan and returned to daily life.';
+    } else {
+      civic.outcomes.resolved = (civic.outcomes.resolved || 0) + 1;
+      outcome = current.participated ? 'Took part in cleanup and received support from neighbors.' : 'Received support from neighbors and returned to daily life.';
+      chronicleText = resident.firstName + (current.participated ? ' completed community cleanup' : ' received community support') + ' and returned to daily life.';
+    }
+    sim.pushMemory(resident, outcome, { tag: 'daily', valence: mode === 'unresolved_closed' ? 1 : 2 });
+    if (mode !== 'unresolved_closed') {
+      sim.recordLifeMilestone(resident, { kind: 'community', subtype: 'supported_reentry', importance: 65, title: mode === 'diverted_to_shelter' ? 'Supported Diversion' : 'A Supported Return', summary: outcome, dedupeKey: 'civic:' + sim.state.nextEventId });
+    }
+    story(sim, chronicleText, resident);
+    civic.active = null;
+    civic.completed = Math.min(999, civic.completed + 1);
   }
   function movePatrol(sim, current, elapsed) {
     const p = current.patrol, streets = IdleTown.Streets;
@@ -14881,6 +16513,12 @@
     if (current.phase === 'reported') {
       current.remaining -= elapsed;
       if (current.remaining > 0) return;
+      // Non-guaranteed outcome: patrol check may find no conclusive lead or informal resolution (~22%)
+      const outcomeRng = IdleTown.RNG.createRNG(((sim.state.seed || 1) ^ Math.imul((civic.drawCount || 1) + (civic.completed || 0) + 7, 0x27d4eb2d)) >>> 0);
+      if (outcomeRng.chance(0.22)) {
+        finish(sim, resident, current, 'unresolved_closed');
+        return;
+      }
       current.phase = 'awaiting_review'; current.wait = 0;
     }
     if (current.phase === 'awaiting_review') {
@@ -14905,6 +16543,19 @@
           const existing = (sim.buildingsByType.quiet_shed || [])[0];
           const shed = existing || (IdleTown.Settlement && IdleTown.Settlement.siteNewBuilding(sim, 'quiet_shed', 'A tucked-away place for the community to find and care for'));
           if (shed) current.shedId = shed.id;
+        }
+        // Non-guaranteed review outcomes: shelter diversion or modest restitution plan
+        const reviewRng = IdleTown.RNG.createRNG(((sim.state.seed || 1) ^ Math.imul((civic.drawCount || 1) * 13 + (civic.completed || 0) + 3, 0x165667b1)) >>> 0);
+        if (current.housingStress && sim.state.housingMarket && reviewRng.chance(0.55) &&
+            IdleTown.HousingMarket.placeInShelter(sim, resident)) {
+          finish(sim, resident, current, 'diverted_to_shelter');
+          return;
+        }
+        if (current.kind === 'theft' && (resident.cash || 0) >= 22 && reviewRng.chance(0.38)) {
+          resident.cash = Math.round((resident.cash - 8) * 100) / 100;
+          resident.spentToday = Math.round(((resident.spentToday || 0) + 8) * 100) / 100;
+          if (IdleTown.Treasury) IdleTown.Treasury.recordCivicFine(sim, 8, 'Community restitution plan');
+          current.resolutionKind = 'restitution_plan';
         }
         current.phase = 'detention'; current.remaining = 90;
         sim.pushMemory(resident, 'Met briefly with town support after a community concern.', { tag: 'daily', valence: -2 });
@@ -14950,12 +16601,9 @@
     civic.drawCount = (civic.drawCount || 0) + 1;
     const rng = IdleTown.RNG.createRNG((sim.state.seed ^ Math.imul(civic.drawCount, 0x9e3779b1)) >>> 0);
     if (!rng.chance(0.015)) return;
-    // A single town-level draw; modest weights reflect hardship and opportunity.
+    // A single town-level draw; multi-factor situational weights (never poverty alone).
     const resident = rng.weightedPick(sim.residents, function (r) {
-      const mood = r.needs && r.needs.mood || 0;
-      const curiosity = r.traits && r.traits.curiosity || 0.5;
-      const opportunity = r.indoors ? 0 : 0.1;
-      return 1 + Math.max(0, 50 - (r.cash || 0)) / 150 + Math.max(0, 50 - mood) / 200 + curiosity * 0.1 + opportunity;
+      return evaluateSituationalFactors(sim, r).weight;
     });
     startCase(sim, resident, rng.chance(0.35) ? 'theft' : 'litter', rng);
   }
@@ -14964,8 +16612,2046 @@
   function visiblePatrol(sim, current) {
     return current && movePatrol(sim, current, 0) ? current.patrol : null;
   }
-  IdleTown.Civic = { createState, startCase, step, visiblePatrol };
+  IdleTown.Civic = { createState, evaluateSituationalFactors, startCase, step, visiblePatrol };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
+;
+
+// src/needs.js
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else (root.IdleTown = root.IdleTown || {}).Needs = api;
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+
+  function clamp(n) { return Math.max(0, Math.min(100, n)); }
+
+  // Mutates only the caller's five-value needs object; no per-tick allocation.
+  // "hunger" is the existing save field: higher means more fed.
+  function advanceBaseline(n, minutes, sleeping, wetExposure) {
+    if (sleeping) {
+      n.energy = clamp(n.energy + 0.34 * minutes);
+      n.health = clamp(n.health + 0.08 * minutes);
+      n.hunger = clamp(n.hunger - 0.042 * minutes);
+    } else {
+      n.energy = clamp(n.energy - 0.072 * minutes);
+      n.hunger = clamp(n.hunger - 0.11 * minutes);
+      n.social = clamp(n.social - 0.062 * minutes);
+      if (wetExposure) {
+        n.health = clamp(n.health - 0.09 * minutes);
+        n.mood = clamp(n.mood - 0.08 * minutes);
+      } else {
+        n.health = clamp(n.health + 0.015 * minutes);
+      }
+    }
+  }
+
+  function settleMood(n, minutes, optimism, weatherMood, outagePenalty) {
+    const target = 0.32 * n.energy + 0.26 * n.hunger + 0.22 * n.social + 0.20 * n.health +
+      (optimism - 0.5) * 14 + weatherMood - outagePenalty;
+    n.mood = clamp(n.mood + (target - n.mood) * (1 - Math.exp(-0.03 * minutes)));
+  }
+
+  function emotion(n, curiosity, indoors, powerOut, severeStorm) {
+    if (powerOut && !indoors && n.mood < 58) return 'Startled';
+    if (severeStorm && !indoors && n.mood < 64) return 'Startled';
+    if (n.health < 48) return 'Unwell';
+    if (n.energy < 24) return 'Exhausted';
+    if (n.hunger < 26) return 'Hungry';
+    if (n.energy < 40 && n.mood < 48) return 'Stressed';
+    if (n.social < 28) return 'Lonely';
+    if (n.mood < 38) return 'Melancholy';
+    if (n.mood >= 76 && curiosity >= 0.72) return 'Inspired';
+    if (n.mood >= 78 && n.energy >= 48) return 'Joyful';
+    if (n.mood >= 60) return 'Content';
+    return 'Calm';
+  }
+
+  return Object.freeze({ advanceBaseline, settleMood, emotion });
+});
+;
+
+// src/activityEffects.js
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else (root.IdleTown = root.IdleTown || {}).ActivityEffects = api;
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+
+  function clamp(n) { return Math.max(0, Math.min(100, n)); }
+  // Mutates only the supplied needs. The caller decides whether an activity
+  // is available and actually underway; this never tracks venues/residents.
+  function advanceVenue(n, dt, venue, meal, readingInterest, wet) {
+    switch (venue) {
+      case 'supply_camp':
+        if (meal) { n.hunger = clamp(n.hunger + 0.44 * dt); n.mood = clamp(n.mood + 0.06 * dt); }
+        break;
+      case 'cafe':
+        n.energy = clamp(n.energy + 0.28 * dt); n.hunger = clamp(n.hunger + 0.25 * dt);
+        n.mood = clamp(n.mood + 0.16 * dt); break;
+      case 'bakery':
+        n.hunger = clamp(n.hunger + 0.65 * dt); n.mood = clamp(n.mood + 0.14 * dt); break;
+      case 'diner':
+        n.hunger = clamp(n.hunger + 0.62 * dt); n.energy = clamp(n.energy + 0.16 * dt);
+        n.mood = clamp(n.mood + 0.18 * dt); break;
+      case 'library': case 'college':
+        n.energy = clamp(n.energy + 0.14 * dt);
+        n.mood = clamp(n.mood + (readingInterest ? 0.24 : 0.14) * dt); break;
+      case 'school':
+        n.mood = clamp(n.mood + 0.12 * dt); break;
+      case 'office': case 'bank': case 'workshop':
+        n.mood = clamp(n.mood + 0.08 * dt); break;
+      case 'cinema':
+        n.mood = clamp(n.mood + 0.28 * dt); n.energy = clamp(n.energy + 0.10 * dt); break;
+      case 'home': case 'apartments':
+        if (meal) n.hunger = clamp(n.hunger + 0.55 * dt);
+        else n.energy = clamp(n.energy + 0.18 * dt);
+        break;
+      case 'clinic':
+        n.health = clamp(n.health + 0.72 * dt); n.energy = clamp(n.energy + 0.18 * dt); break;
+      case 'park': case 'garden':
+        n.mood = clamp(n.mood + (wet ? -0.04 : 0.24) * dt); break;
+    }
+  }
+
+  function advanceOuting(n, dt, action) {
+    n.mood = clamp(n.mood + 0.24 * dt);
+    if (action === 'picnic') {
+      n.hunger = clamp(n.hunger + 0.35 * dt);
+      n.social = clamp(n.social + 0.46 * dt);
+    }
+  }
+
+  function advanceBoatMotionBonus(n, dt) { n.mood = clamp(n.mood + 0.12 * dt); }
+
+  return Object.freeze({ advanceVenue, advanceOuting, advanceBoatMotionBonus });
+});
+;
+
+// src/governance.js
+/**
+ * IdleTown.Governance — Browser-local election & mayoral term engine for Idle Town.
+ *
+ * Pure, deterministic, serializable rule module with zero I/O or DOM dependencies.
+ * Exposes `IdleTown.Governance` via IIFE for standard browser `<script>` loading
+ * and JavaScriptCore `load()`.
+ *
+ * ---------------------------------------------------------------------------
+ * PUBLIC INTERFACE
+ * ---------------------------------------------------------------------------
+ *
+ * IdleTown.Governance.VERSION
+ *   Semver string of the governance module.
+ *
+ * IdleTown.Governance.PHASES
+ *   { IDLE: 'idle', NOMINATION: 'nomination', CAMPAIGN: 'campaign', VOTING: 'voting' }
+ *
+ * IdleTown.Governance.CAMPAIGN_FLAVORS
+ *   Read-only list of small-town campaign platform definitions:
+ *   { id, label, slogan, summary, venue, preferredTraits, opposedTraits, roleAffinity, speechTopics }
+ *
+ * IdleTown.Governance.createState(options?)
+ *   Creates a fresh, plain JSON-serializable governance state object.
+ *   Optional `options`:
+ *     - nominationStartMinute {number} (default 480 = 08:00)
+ *     - votingStartMinute     {number} (default 480 = 08:00)
+ *     - votingEndMinute       {number} (default 1080 = 18:00)
+ *     - gatheringWindows      {Array<{startMinute, endMinute}>}
+ *     - maxCandidates         {number} (default 4)
+ *     - maxAttendeesPerRally  {number} (default 5)
+ *     - requireObservedVotes      {boolean} (default false; true = only observed ballots count)
+ *     - requireObservedGatherings {boolean} (default false; true = unobserved rallies count as missed)
+ *
+ * IdleTown.Governance.hydrateState(savedState)
+ *   Safely normalizes a parsed JSON state object after save/load, filling any
+ *   missing defaults without mutating the caller's object.
+ *
+ * IdleTown.Governance.step(state, input)
+ *   Advances election/term rules for the current game clock and town snapshot.
+ *   Designed for coarse ticks (e.g. every in-game 15–60 minutes, phase checks,
+ *   or on observed NPC events) — never needs per-frame calls.
+ *   Idempotent on reload or repeated calls at the same `(day, minute)`.
+ *
+ *   `input`:
+ *     - day             {number}  Current in-game day (integer >= 0)
+ *     - minute          {number}  Current minute of the day (0..1439)
+ *     - daysPerYear     {number}  In-game days per year (integer >= 1; term = 2 * daysPerYear)
+ *     - townSeed        {number|string} Deterministic town seed (never touches Math.random)
+ *     - hallOperational {boolean} Whether Town Hall is built & operational
+ *     - residents       {Array<ResidentSnapshot>}
+ *         Each resident:
+ *           { id, name?, role?, isAdult?, age?, stage?, alive?, present?, departed?,
+ *             personalities?|personality?|traits?, relationships?, willingToRun? }
+ *     - observations?   {Array<Observation>} Optional observed simulation activities:
+ *         { type: 'cast_vote'|'vote'|'campaign_speech'|'attend_gathering',
+ *           residentId, gatheringId?, intentId?, day?, minute?, candidateId? }
+ *
+ *   Returns:
+ *     {
+ *       state,    // Updated plain serializable state
+ *       intents,  // Active activity intents for the simulation to fulfill right now
+ *       notices,  // Newly emitted notices from this step (empty on replay)
+ *       mayorId,  // Current mayor's resident ID or null
+ *       phase     // Current election phase ('idle'|'nomination'|'campaign'|'voting')
+ *     }
+ *
+ * IdleTown.Governance.recordObservation(state, observation, context?)
+ *   Convenience helper to apply a single observed activity between ticks.
+ *   `context` may supply `{ residents, townSeed, day, minute }` when recording a vote.
+ *   Returns `{ state, accepted, reason, notices }`.
+ *
+ * IdleTown.Governance.getMayor(state)
+ *   Returns a plain summary of the current mayor / office status.
+ *
+ * IdleTown.Governance.getElectionSummary(state)
+ *   Returns a plain UI-friendly summary of the active (or last) election.
+ *
+ * IdleTown.Governance.getActiveIntents(state, day, minute, residents?)
+ *   Returns currently actionable planned intents for the given clock.
+ *
+ * IdleTown.Governance.getCampaignFlavor(flavorId)
+ *   Looks up a campaign flavor definition by ID (or null).
+ */
+(function (root) {
+    'use strict';
+
+    root.IdleTown = root.IdleTown || {};
+
+    var VERSION = '1.0.0';
+
+    var PHASES = Object.freeze({
+        IDLE: 'idle',
+        NOMINATION: 'nomination',
+        CAMPAIGN: 'campaign',
+        VOTING: 'voting'
+    });
+
+    var DEFAULT_CONFIG = Object.freeze({
+        nominationStartMinute: 480,
+        votingStartMinute: 480,
+        votingEndMinute: 1080,
+        gatheringWindows: [
+            { startMinute: 600, endMinute: 720 },
+            { startMinute: 900, endMinute: 1020 }
+        ],
+        maxCandidates: 4,
+        maxAttendeesPerRally: 5,
+        requireObservedVotes: false,
+        requireObservedGatherings: false
+    });
+
+    var CAMPAIGN_FLAVORS = Object.freeze([
+        Object.freeze({
+            id: 'market_growth',
+            label: 'Market Square Boost',
+            slogan: 'Full stalls make a full town.',
+            summary: 'Encourage bustling trade stalls, busy workshops, and lively market days.',
+            venue: 'market_square',
+            preferredTraits: Object.freeze({ ambition: 0.9, bold: 0.6, sociability: 0.5 }),
+            opposedTraits: Object.freeze({ cautious: 0.5, traditional: 0.3 }),
+            roleAffinity: Object.freeze(['merchant', 'trader', 'baker', 'blacksmith', 'smith', 'artisan', 'shopkeeper']),
+            speechTopics: Object.freeze([
+                'promises livelier market stalls and brisker trade',
+                'pitches better carts and cleaner lanes around the market'
+            ])
+        }),
+        Object.freeze({
+            id: 'night_watch',
+            label: 'Lanterns & Night Watch',
+            slogan: 'Safe lanes after sundown.',
+            summary: 'Keep the lanterns lit, deter pilfering, and back a steady town watch.',
+            venue: 'town_hall',
+            preferredTraits: Object.freeze({ cautious: 0.9, traditional: 0.7, civic: 0.6 }),
+            opposedTraits: Object.freeze({ bold: 0.4 }),
+            roleAffinity: Object.freeze(['guard', 'watch', 'sheriff', 'constable', 'patrol', 'warden']),
+            speechTopics: Object.freeze([
+                'calls for brighter street lanterns and steadier evening patrols',
+                'vows to keep lockboxes safe and troublemakers out of the square'
+            ])
+        }),
+        Object.freeze({
+            id: 'harvest_commons',
+            label: 'Common Granary',
+            slogan: 'Keep the mill turning and the pantry stocked.',
+            summary: 'Prioritize steady harvests, full storehouses, and dependable timber and grain.',
+            venue: 'town_square',
+            preferredTraits: Object.freeze({ traditional: 0.8, frugal: 0.7, civic: 0.5 }),
+            opposedTraits: Object.freeze({ ambition: 0.3 }),
+            roleAffinity: Object.freeze(['farmer', 'miller', 'woodcutter', 'lumberjack', 'forager', 'fisher', 'miner']),
+            speechTopics: Object.freeze([
+                'stresses full granaries and sturdy tools for every season',
+                'promises to put harvests and storehouses ahead of fancy projects'
+            ])
+        }),
+        Object.freeze({
+            id: 'festival_spirit',
+            label: 'Fair Days & Festivals',
+            slogan: 'A town that gathers stays together.',
+            summary: 'Celebrate seasonal fairs, warm hearths, and cheerful neighborly gatherings.',
+            venue: 'tavern_green',
+            preferredTraits: Object.freeze({ sociability: 0.95, warmth: 0.8, bold: 0.4 }),
+            opposedTraits: Object.freeze({ frugal: 0.7, cautious: 0.4 }),
+            roleAffinity: Object.freeze(['innkeeper', 'tavernkeeper', 'bard', 'cook', 'brewer', 'musician']),
+            speechTopics: Object.freeze([
+                'promises music on the green and warmer seasonal fairs',
+                'argues that cheerful neighbors build the strongest town'
+            ])
+        }),
+        Object.freeze({
+            id: 'thrifty_ledger',
+            label: 'Tight-Belt Treasury',
+            slogan: 'Count every copper before we spend it.',
+            summary: 'Guard the town coffers, balance the Town Hall ledger, and avoid waste.',
+            venue: 'town_hall',
+            preferredTraits: Object.freeze({ frugal: 0.95, cautious: 0.7, ambition: 0.4 }),
+            opposedTraits: Object.freeze({ warmth: 0.3, sociability: 0.3 }),
+            roleAffinity: Object.freeze(['clerk', 'treasurer', 'builder', 'mason', 'carpenter', 'scribe']),
+            speechTopics: Object.freeze([
+                'holds up a neat ledger and pledges zero wasted coin',
+                'promises careful upkeep and a rainy-day reserve at Town Hall'
+            ])
+        }),
+        Object.freeze({
+            id: 'neighborly_care',
+            label: 'Porchlight & Neighbors',
+            slogan: 'Look out for the folks next door.',
+            summary: 'Support newcomers, keep cottages mended, and look after quieter households.',
+            venue: 'town_square',
+            preferredTraits: Object.freeze({ warmth: 0.95, civic: 0.85, sociability: 0.5 }),
+            opposedTraits: Object.freeze({ ambition: 0.5 }),
+            roleAffinity: Object.freeze(['healer', 'herbalist', 'teacher', 'caretaker', 'tailor', 'gardener']),
+            speechTopics: Object.freeze([
+                'talks about helping newcomers settle in and mending drafty roofs',
+                'reminds the crowd that a small town thrives when nobody is left behind'
+            ])
+        })
+    ]);
+
+    var FLAVOR_BY_ID = {};
+    for (var fi = 0; fi < CAMPAIGN_FLAVORS.length; fi++) {
+        FLAVOR_BY_ID[CAMPAIGN_FLAVORS[fi].id] = CAMPAIGN_FLAVORS[fi];
+    }
+
+    var STRING_TRAIT_EFFECTS = {
+        ambitious: { ambition: 0.35, bold: 0.15 },
+        driven: { ambition: 0.3 },
+        humble: { ambition: -0.25, warmth: 0.15 },
+        content: { ambition: -0.2 },
+        gregarious: { sociability: 0.35, warmth: 0.1 },
+        outgoing: { sociability: 0.3 },
+        charismatic: { sociability: 0.3, ambition: 0.15 },
+        friendly: { sociability: 0.25, warmth: 0.25 },
+        shy: { sociability: -0.35, ambition: -0.25, cautious: 0.15 },
+        reclusive: { sociability: -0.4, ambition: -0.35, civic: -0.2 },
+        loner: { sociability: -0.35, civic: -0.2 },
+        civic: { civic: 0.35, warmth: 0.1 },
+        dutiful: { civic: 0.3, traditional: 0.15 },
+        public_spirited: { civic: 0.35 },
+        apathetic: { civic: -0.35, ambition: -0.25 },
+        cautious: { cautious: 0.35, bold: -0.25 },
+        careful: { cautious: 0.25, frugal: 0.15 },
+        anxious: { cautious: 0.3, ambition: -0.2 },
+        bold: { bold: 0.35, cautious: -0.25, ambition: 0.15 },
+        daring: { bold: 0.35, cautious: -0.2 },
+        traditional: { traditional: 0.35, cautious: 0.1 },
+        stubborn: { traditional: 0.25 },
+        progressive: { traditional: -0.3, bold: 0.2 },
+        curious: { traditional: -0.15, bold: 0.15 },
+        frugal: { frugal: 0.35, cautious: 0.1 },
+        thrifty: { frugal: 0.35 },
+        pragmatic: { frugal: 0.2, cautious: 0.15 },
+        generous: { warmth: 0.3, frugal: -0.2 },
+        festive: { sociability: 0.25, warmth: 0.2, frugal: -0.15 },
+        kind: { warmth: 0.35, civic: 0.1 },
+        warm: { warmth: 0.3 },
+        stern: { warmth: -0.25, cautious: 0.2, traditional: 0.15 },
+        strict: { cautious: 0.25, traditional: 0.2, warmth: -0.15 },
+        grumpy: { warmth: -0.3, sociability: -0.2 }
+    };
+
+    var MAX_HISTORY = 24;
+    var MAX_RECENT_NOTICES = 30;
+    var MAX_EMITTED_KEYS = 200;
+
+    // -----------------------------------------------------------------------
+    // Deterministic Hashing & Pure Utilities
+    // -----------------------------------------------------------------------
+
+    function clamp(val, min, max) {
+        if (val < min) return min;
+        if (val > max) return max;
+        return val;
+    }
+
+    function toInt(val, fallback) {
+        var n = Number(val);
+        if (!isFinite(n)) return fallback;
+        return Math.floor(n);
+    }
+
+    function clonePlain(value) {
+        return JSON.parse(JSON.stringify(value));
+    }
+
+    function hashString32(str) {
+        var h = 0x811c9dc5;
+        for (var i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 0x01000193);
+        }
+        h ^= h >>> 16;
+        h = Math.imul(h, 0x7feb352d);
+        h ^= h >>> 15;
+        h = Math.imul(h, 0x846ca68b);
+        h ^= h >>> 16;
+        return h >>> 0;
+    }
+
+    function deterministicFloat(seed, parts) {
+        var key = String(seed === undefined || seed === null ? 0 : seed);
+        for (var i = 0; i < parts.length; i++) {
+            key += '|' + String(parts[i]);
+        }
+        return hashString32(key) / 4294967296;
+    }
+
+    function deterministicRange(seed, parts, min, max) {
+        return min + deterministicFloat(seed, parts) * (max - min);
+    }
+
+    function formatClock(minute) {
+        var m = clamp(toInt(minute, 0), 0, 1439);
+        var hh = Math.floor(m / 60);
+        var mm = m % 60;
+        return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+    }
+
+    function computeCycleLayout(daysPerYear) {
+        var dpy = Math.max(1, toInt(daysPerYear, 28));
+        var termDays = dpy * 2;
+        var nominationDays = dpy >= 10 ? 2 : 1;
+        var campaignDays = dpy >= 10 ? 2 : (termDays >= 3 ? 1 : 0);
+        var votingDays = 1;
+        while (nominationDays + campaignDays + votingDays > termDays && campaignDays > 0) {
+            campaignDays--;
+        }
+        while (nominationDays + campaignDays + votingDays > termDays && nominationDays > 0) {
+            nominationDays--;
+        }
+        return {
+            daysPerYear: dpy,
+            termDays: termDays,
+            nominationDays: nominationDays,
+            campaignDays: campaignDays,
+            votingDays: votingDays,
+            totalDays: nominationDays + campaignDays + votingDays
+        };
+    }
+
+    function computeRetryDelay(daysPerYear) {
+        var dpy = Math.max(1, toInt(daysPerYear, 28));
+        return Math.max(1, Math.min(7, Math.floor(dpy / 4) || 1));
+    }
+
+    // -----------------------------------------------------------------------
+    // Resident Normalization
+    // -----------------------------------------------------------------------
+
+    function normalizeTraitValue(raw) {
+        var n = Number(raw);
+        if (!isFinite(n)) return 0.5;
+        if (n > 1 || n < 0) {
+            if (n >= -1 && n <= 1) {
+                return clamp((n + 1) / 2, 0, 1);
+            }
+            if (n >= 0 && n <= 100) {
+                return clamp(n / 100, 0, 1);
+            }
+            if (n >= -100 && n <= 100) {
+                return clamp((n + 100) / 200, 0, 1);
+            }
+        }
+        return clamp(n, 0, 1);
+    }
+
+    function normalizeTraits(rawResident) {
+        var traits = {
+            ambition: 0.5,
+            sociability: 0.5,
+            civic: 0.5,
+            cautious: 0.5,
+            traditional: 0.5,
+            frugal: 0.5,
+            warmth: 0.5,
+            bold: 0.5
+        };
+
+        var sources = [rawResident.personalities, rawResident.personality, rawResident.traits];
+        for (var s = 0; s < sources.length; s++) {
+            var src = sources[s];
+            if (!src) continue;
+
+            if (Array.isArray(src)) {
+                for (var i = 0; i < src.length; i++) {
+                    var word = String(src[i]).toLowerCase().replace(/[\s-]+/g, '_');
+                    var eff = STRING_TRAIT_EFFECTS[word];
+                    if (eff) {
+                        var eKeys = Object.keys(eff);
+                        for (var ek = 0; ek < eKeys.length; ek++) {
+                            var axis = eKeys[ek];
+                            traits[axis] = clamp(traits[axis] + eff[axis], 0, 1);
+                        }
+                    }
+                }
+            } else if (typeof src === 'string') {
+                var single = src.toLowerCase().replace(/[\s-]+/g, '_');
+                var singleEff = STRING_TRAIT_EFFECTS[single];
+                if (singleEff) {
+                    var sk = Object.keys(singleEff);
+                    for (var j = 0; j < sk.length; j++) {
+                        traits[sk[j]] = clamp(traits[sk[j]] + singleEff[sk[j]], 0, 1);
+                    }
+                }
+            } else if (typeof src === 'object') {
+                var keys = Object.keys(src);
+                for (var k = 0; k < keys.length; k++) {
+                    var rawKey = keys[k];
+                    var lower = rawKey.toLowerCase();
+                    if (Object.prototype.hasOwnProperty.call(traits, lower)) {
+                        traits[lower] = normalizeTraitValue(src[rawKey]);
+                    } else if (lower === 'charisma' || lower === 'extraversion' || lower === 'extroversion' || lower === 'friendly') {
+                        traits.sociability = normalizeTraitValue(src[rawKey]);
+                    } else if (lower === 'community' || lower === 'duty') {
+                        traits.civic = normalizeTraitValue(src[rawKey]);
+                    } else if (lower === 'kindness' || lower === 'empathy') {
+                        traits.warmth = normalizeTraitValue(src[rawKey]);
+                    } else if (lower === 'thrift') {
+                        traits.frugal = normalizeTraitValue(src[rawKey]);
+                    } else if (lower === 'bravery' || lower === 'risk') {
+                        traits.bold = normalizeTraitValue(src[rawKey]);
+                    }
+                }
+            }
+        }
+
+        return traits;
+    }
+
+    function normalizeRelationshipScore(raw) {
+        var val = raw;
+        if (raw && typeof raw === 'object') {
+            if (typeof raw.score === 'number') val = raw.score;
+            else if (typeof raw.affinity === 'number') val = raw.affinity;
+            else if (typeof raw.trust === 'number') val = raw.trust;
+            else if (typeof raw.sentiment === 'number') val = raw.sentiment;
+            else if (typeof raw.value === 'number') val = raw.value;
+            else val = 0;
+        }
+        var n = Number(val);
+        if (!isFinite(n)) return 0;
+        if (Math.abs(n) > 1) {
+            return clamp(n / 100, -1, 1);
+        }
+        return clamp(n, -1, 1);
+    }
+
+    function normalizeRelationships(rawRels) {
+        var rels = {};
+        if (!rawRels) return rels;
+        if (Array.isArray(rawRels)) {
+            for (var i = 0; i < rawRels.length; i++) {
+                var item = rawRels[i];
+                if (!item || typeof item !== 'object') continue;
+                var target = item.targetId !== undefined ? item.targetId
+                    : (item.to !== undefined ? item.to : item.id);
+                if (target === undefined || target === null) continue;
+                rels[String(target)] = normalizeRelationshipScore(item);
+            }
+        } else if (typeof rawRels === 'object') {
+            var keys = Object.keys(rawRels);
+            for (var k = 0; k < keys.length; k++) {
+                rels[String(keys[k])] = normalizeRelationshipScore(rawRels[keys[k]]);
+            }
+        }
+        return rels;
+    }
+
+    function isResidentEligibleAdult(raw) {
+        if (!raw || raw.id === undefined || raw.id === null) return false;
+        if (raw.alive === false || raw.present === false || raw.departed === true || raw.active === false || raw.inTown === false) {
+            return false;
+        }
+        if (typeof raw.isAdult === 'boolean') {
+            return raw.isAdult;
+        }
+        var role = raw.role ? String(raw.role).toLowerCase() : '';
+        if (role === 'child' || role === 'infant' || role === 'toddler') return false;
+        var stage = raw.stage || raw.lifeStage;
+        if (stage) {
+            var st = String(stage).toLowerCase();
+            if (st === 'child' || st === 'infant' || st === 'toddler') return false;
+        }
+        if (typeof raw.age === 'number') {
+            return raw.age >= 18;
+        }
+        return true;
+    }
+
+    function normalizeResidents(rawList) {
+        var byId = {};
+        var eligible = [];
+        if (!Array.isArray(rawList)) {
+            return { byId: byId, eligible: eligible };
+        }
+        for (var i = 0; i < rawList.length; i++) {
+            var raw = rawList[i];
+            if (!raw || raw.id === undefined || raw.id === null) continue;
+            var id = String(raw.id);
+            if (byId[id]) continue;
+            var isEligible = isResidentEligibleAdult(raw);
+            var rec = {
+                id: id,
+                name: raw.name ? String(raw.name) : id,
+                role: raw.role ? String(raw.role).toLowerCase() : 'villager',
+                isEligibleAdult: isEligible,
+                traits: normalizeTraits(raw),
+                relationships: normalizeRelationships(raw.relationships),
+                willingToRun: typeof raw.willingToRun === 'boolean'
+                    ? raw.willingToRun
+                    : (typeof raw.canRun === 'boolean' ? raw.canRun : null)
+            };
+            byId[id] = rec;
+            if (isEligible) {
+                eligible.push(rec);
+            }
+        }
+        eligible.sort(function (a, b) {
+            return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+        });
+        return { byId: byId, eligible: eligible };
+    }
+
+    // -----------------------------------------------------------------------
+    // State Creation & Hydration
+    // -----------------------------------------------------------------------
+
+    function mergeConfig(options) {
+        var opts = options && typeof options === 'object' ? options : {};
+        var windows = Array.isArray(opts.gatheringWindows) && opts.gatheringWindows.length > 0
+            ? opts.gatheringWindows.map(function (w) {
+                return {
+                    startMinute: clamp(toInt(w.startMinute, 600), 0, 1438),
+                    endMinute: clamp(toInt(w.endMinute, 720), 1, 1439)
+                };
+            })
+            : clonePlain(DEFAULT_CONFIG.gatheringWindows);
+
+        return {
+            nominationStartMinute: clamp(toInt(opts.nominationStartMinute, DEFAULT_CONFIG.nominationStartMinute), 0, 1439),
+            votingStartMinute: clamp(toInt(opts.votingStartMinute, DEFAULT_CONFIG.votingStartMinute), 0, 1438),
+            votingEndMinute: clamp(toInt(opts.votingEndMinute, DEFAULT_CONFIG.votingEndMinute), 1, 1439),
+            gatheringWindows: windows,
+            maxCandidates: Math.max(1, toInt(opts.maxCandidates, DEFAULT_CONFIG.maxCandidates)),
+            maxAttendeesPerRally: Math.max(1, toInt(opts.maxAttendeesPerRally, DEFAULT_CONFIG.maxAttendeesPerRally)),
+            requireObservedVotes: Boolean(opts.requireObservedVotes),
+            requireObservedGatherings: Boolean(opts.requireObservedGatherings)
+        };
+    }
+
+    function createState(options) {
+        return {
+            version: VERSION,
+            config: mergeConfig(options),
+            hallOperational: false,
+            lastTick: null,
+            cycleCounter: 0,
+            noticeCounter: 0,
+            nextElectionStartDay: null,
+            office: {
+                mayorId: null,
+                mayorName: null,
+                flavorId: null,
+                termNumber: 0,
+                termStartDay: null,
+                termEndDay: null,
+                termDaysPerYear: null,
+                vacancyReason: null
+            },
+            election: null,
+            lastElection: null,
+            history: [],
+            recentNotices: [],
+            emittedNoticeKeys: []
+        };
+    }
+
+    function hydrateState(savedState) {
+        if (!savedState || typeof savedState !== 'object') {
+            return createState();
+        }
+        var fresh = createState(savedState.config);
+        var cloned = clonePlain(savedState);
+        fresh.hallOperational = Boolean(cloned.hallOperational);
+        fresh.lastTick = cloned.lastTick && typeof cloned.lastTick === 'object'
+            ? { day: toInt(cloned.lastTick.day, 0), minute: clamp(toInt(cloned.lastTick.minute, 0), 0, 1439) }
+            : null;
+        fresh.cycleCounter = Math.max(0, toInt(cloned.cycleCounter, 0));
+        fresh.noticeCounter = Math.max(0, toInt(cloned.noticeCounter, 0));
+        fresh.nextElectionStartDay = typeof cloned.nextElectionStartDay === 'number'
+            ? Math.floor(cloned.nextElectionStartDay)
+            : null;
+
+        if (cloned.office && typeof cloned.office === 'object') {
+            fresh.office.mayorId = cloned.office.mayorId !== undefined && cloned.office.mayorId !== null
+                ? String(cloned.office.mayorId)
+                : null;
+            fresh.office.mayorName = cloned.office.mayorName ? String(cloned.office.mayorName) : null;
+            fresh.office.flavorId = cloned.office.flavorId ? String(cloned.office.flavorId) : null;
+            fresh.office.termNumber = Math.max(0, toInt(cloned.office.termNumber, 0));
+            fresh.office.termStartDay = typeof cloned.office.termStartDay === 'number'
+                ? Math.floor(cloned.office.termStartDay) : null;
+            fresh.office.termEndDay = typeof cloned.office.termEndDay === 'number'
+                ? Math.floor(cloned.office.termEndDay) : null;
+            fresh.office.termDaysPerYear = typeof cloned.office.termDaysPerYear === 'number'
+                ? Math.max(1, Math.floor(cloned.office.termDaysPerYear)) : null;
+            fresh.office.vacancyReason = cloned.office.vacancyReason ? String(cloned.office.vacancyReason) : null;
+        }
+
+        fresh.election = cloned.election && typeof cloned.election === 'object' ? cloned.election : null;
+        fresh.lastElection = cloned.lastElection && typeof cloned.lastElection === 'object' ? cloned.lastElection : null;
+        fresh.history = Array.isArray(cloned.history) ? cloned.history.slice(-MAX_HISTORY) : [];
+        fresh.recentNotices = Array.isArray(cloned.recentNotices) ? cloned.recentNotices.slice(-MAX_RECENT_NOTICES) : [];
+        fresh.emittedNoticeKeys = Array.isArray(cloned.emittedNoticeKeys) ? cloned.emittedNoticeKeys.slice(-MAX_EMITTED_KEYS) : [];
+        return fresh;
+    }
+
+    // -----------------------------------------------------------------------
+    // Notices (Idempotent / Deduplicated)
+    // -----------------------------------------------------------------------
+
+    function emitNotice(state, stepNotices, key, type, day, minute, text, data) {
+        if (state.emittedNoticeKeys.indexOf(key) !== -1) {
+            return null;
+        }
+        state.emittedNoticeKeys.push(key);
+        if (state.emittedNoticeKeys.length > MAX_EMITTED_KEYS) {
+            state.emittedNoticeKeys = state.emittedNoticeKeys.slice(-MAX_EMITTED_KEYS);
+        }
+        state.noticeCounter += 1;
+        var notice = {
+            id: 'gov-notice-' + state.noticeCounter,
+            key: key,
+            type: type,
+            day: day,
+            minute: minute,
+            text: text,
+            data: data || {}
+        };
+        state.recentNotices.push(notice);
+        if (state.recentNotices.length > MAX_RECENT_NOTICES) {
+            state.recentNotices = state.recentNotices.slice(-MAX_RECENT_NOTICES);
+        }
+        if (stepNotices) {
+            stepNotices.push(notice);
+        }
+        return notice;
+    }
+
+    // -----------------------------------------------------------------------
+    // Opinion, Platform Selection & Voting Rules
+    // -----------------------------------------------------------------------
+
+    function scoreFlavorForResident(resident, flavor, townSeed, cycleId) {
+        var score = 0;
+        var prefKeys = Object.keys(flavor.preferredTraits);
+        for (var i = 0; i < prefKeys.length; i++) {
+            var k = prefKeys[i];
+            score += (resident.traits[k] - 0.5) * flavor.preferredTraits[k] * 1.4;
+        }
+        var oppKeys = Object.keys(flavor.opposedTraits);
+        for (var j = 0; j < oppKeys.length; j++) {
+            var ok = oppKeys[j];
+            score -= (resident.traits[ok] - 0.5) * flavor.opposedTraits[ok] * 1.1;
+        }
+        if (flavor.roleAffinity.indexOf(resident.role) !== -1) {
+            score += 0.45;
+        }
+        score += deterministicRange(townSeed, ['flavor', cycleId, resident.id, flavor.id], -0.18, 0.18);
+        return score;
+    }
+
+    function pickCampaignFlavor(resident, usedFlavorIds, townSeed, cycleId) {
+        var bestFlavor = CAMPAIGN_FLAVORS[0];
+        var bestScore = -999;
+        for (var i = 0; i < CAMPAIGN_FLAVORS.length; i++) {
+            var fl = CAMPAIGN_FLAVORS[i];
+            var sc = scoreFlavorForResident(resident, fl, townSeed, cycleId);
+            if (usedFlavorIds[fl.id]) {
+                sc -= 0.22; // Encourage distinct small-town platforms when close
+            }
+            if (sc > bestScore) {
+                bestScore = sc;
+                bestFlavor = fl;
+            }
+        }
+        return bestFlavor;
+    }
+
+    function evaluateCandidacyDesire(resident, isIncumbent, townSeed, cycleId) {
+        if (resident.willingToRun === false) return -1;
+        if (resident.willingToRun === true) {
+            return 1.2 + deterministicRange(townSeed, ['run', cycleId, resident.id], 0, 0.1);
+        }
+        var t = resident.traits;
+        var base =
+            t.ambition * 0.42 +
+            t.civic * 0.26 +
+            t.sociability * 0.20 +
+            t.bold * 0.12 -
+            (t.cautious - 0.5) * 0.22;
+
+        if (isIncumbent) {
+            base += 0.14;
+        }
+        var jitter = deterministicRange(townSeed, ['run', cycleId, resident.id], -0.22, 0.22);
+        return base + jitter;
+    }
+
+    function evaluateCandidateUtility(voter, candidate, election, townSeed) {
+        if (voter.id === candidate.residentId) {
+            return { score: 2.5, reason: 'self' };
+        }
+
+        var relScore = Object.prototype.hasOwnProperty.call(voter.relationships, candidate.residentId)
+            ? voter.relationships[candidate.residentId]
+            : 0;
+        var relComponent = relScore * 1.35;
+
+        var flavor = FLAVOR_BY_ID[candidate.flavorId] || CAMPAIGN_FLAVORS[0];
+        var platformComponent = scoreFlavorForResident(voter, flavor, townSeed, election.cycleId) * 0.75;
+
+        var incumbentComponent = 0;
+        if (candidate.isIncumbent) {
+            incumbentComponent = (voter.traits.traditional * 0.22 + voter.traits.cautious * 0.14) - (voter.traits.bold * 0.16);
+        }
+
+        var swayKey = voter.id + '->' + candidate.residentId;
+        var swayComponent = election.campaignSway && typeof election.campaignSway[swayKey] === 'number'
+            ? election.campaignSway[swayKey]
+            : 0;
+
+        var personalNoise = deterministicRange(townSeed, ['vote', election.cycleId, voter.id, candidate.residentId], -0.14, 0.14);
+        var total = relComponent + platformComponent + incumbentComponent + swayComponent + personalNoise;
+
+        var reason = 'platform';
+        if (Math.abs(relComponent) >= Math.abs(platformComponent) && Math.abs(relComponent) >= 0.25) {
+            reason = relComponent > 0 ? 'friendship' : 'reluctant_choice';
+        } else if (swayComponent >= 0.18 && swayComponent >= Math.abs(platformComponent)) {
+            reason = 'campaign_rally';
+        } else if (candidate.isIncumbent && incumbentComponent >= 0.15) {
+            reason = 'incumbent';
+        }
+
+        return { score: total, reason: reason };
+    }
+
+    function chooseVoteForResident(voter, activeCandidates, election, townSeed) {
+        var best = null;
+        var bestScore = -9999;
+        var bestReason = 'platform';
+        for (var i = 0; i < activeCandidates.length; i++) {
+            var cand = activeCandidates[i];
+            var evalRes = evaluateCandidateUtility(voter, cand, election, townSeed);
+            if (evalRes.score > bestScore || (evalRes.score === bestScore && best && cand.residentId < best.residentId)) {
+                best = cand;
+                bestScore = evalRes.score;
+                bestReason = evalRes.reason;
+            }
+        }
+        return best ? { candidateId: best.residentId, reason: bestReason } : null;
+    }
+
+    // -----------------------------------------------------------------------
+    // Election Lifecycle Helpers
+    // -----------------------------------------------------------------------
+
+    function getActiveCandidates(election) {
+        if (!election || !Array.isArray(election.candidates)) return [];
+        var list = [];
+        for (var i = 0; i < election.candidates.length; i++) {
+            if (election.candidates[i].status === 'active') {
+                list.push(election.candidates[i]);
+            }
+        }
+        return list;
+    }
+
+    function pruneDepartedCandidates(state, residentMap, day, minute, stepNotices) {
+        var election = state.election;
+        if (!election) return;
+        for (var i = 0; i < election.candidates.length; i++) {
+            var c = election.candidates[i];
+            if (c.status !== 'active') continue;
+            var res = residentMap[c.residentId];
+            if (!res || !res.isEligibleAdult) {
+                c.status = 'withdrawn';
+                c.withdrawnReason = 'departed';
+                c.withdrawnDay = day;
+                emitNotice(
+                    state,
+                    stepNotices,
+                    'c' + election.cycleId + ':withdraw:' + c.residentId,
+                    'candidate_withdrawn',
+                    day,
+                    minute,
+                    c.name + ' is no longer in town and has left the Mayor race.',
+                    { cycleId: election.cycleId, residentId: c.residentId }
+                );
+            }
+        }
+    }
+
+    function checkIncumbentPresence(state, residentMap, day, minute, stepNotices) {
+        var mayorId = state.office.mayorId;
+        if (!mayorId) return false;
+        var res = residentMap[mayorId];
+        if (res && res.isEligibleAdult) {
+            state.office.mayorName = res.name;
+            return false;
+        }
+        var oldName = state.office.mayorName || mayorId;
+        var oldTerm = state.office.termNumber;
+        state.office.mayorId = null;
+        state.office.mayorName = null;
+        state.office.flavorId = null;
+        state.office.termStartDay = null;
+        state.office.termEndDay = null;
+        state.office.termDaysPerYear = null;
+        state.office.vacancyReason = 'incumbent_departed';
+
+        emitNotice(
+            state,
+            stepNotices,
+            'term:' + oldTerm + ':departed:' + mayorId,
+            'mayor_vacated',
+            day,
+            minute,
+            'Mayor ' + oldName + ' is no longer in town. The Mayor\'s office is vacant and a special election will be called.',
+            { previousMayorId: mayorId, reason: 'incumbent_departed' }
+        );
+
+        if (!state.election) {
+            state.nextElectionStartDay = day;
+        }
+        return true;
+    }
+
+    function checkExpiredTerm(state, day, minute, stepNotices) {
+        if (!state.office.mayorId || state.office.termEndDay === null) return;
+        // During an active election on or before voting close, the incumbent serves until polls close.
+        if (state.election) return;
+        if (day >= state.office.termEndDay) {
+            var oldId = state.office.mayorId;
+            var oldName = state.office.mayorName || oldId;
+            var oldTerm = state.office.termNumber;
+            state.office.mayorId = null;
+            state.office.mayorName = null;
+            state.office.flavorId = null;
+            state.office.termStartDay = null;
+            state.office.termEndDay = null;
+            state.office.termDaysPerYear = null;
+            state.office.vacancyReason = 'term_expired';
+
+            emitNotice(
+                state,
+                stepNotices,
+                'term:' + oldTerm + ':expired:' + oldId,
+                'term_expired',
+                day,
+                minute,
+                'Mayor ' + oldName + '\'s two-year term has concluded.',
+                { previousMayorId: oldId, termNumber: oldTerm }
+            );
+            state.nextElectionStartDay = day;
+        }
+    }
+
+    function startElection(state, startDay, daysPerYear, reason, day, minute, stepNotices) {
+        var layout = computeCycleLayout(daysPerYear);
+        state.cycleCounter += 1;
+        var cycleId = state.cycleCounter;
+        var nominationStartDay = startDay;
+        var campaignStartDay = startDay + layout.nominationDays;
+        var votingDay = startDay + layout.nominationDays + layout.campaignDays;
+
+        state.election = {
+            cycleId: cycleId,
+            reason: reason,
+            phase: PHASES.NOMINATION,
+            daysPerYear: layout.daysPerYear,
+            termDays: layout.termDays,
+            nominationStartDay: nominationStartDay,
+            campaignStartDay: campaignStartDay,
+            votingDay: votingDay,
+            phaseEnteredAt: {
+                nomination: { day: day, minute: minute }
+            },
+            evaluatedNomineeIds: {},
+            candidates: [],
+            gatherings: [],
+            campaignSway: {},
+            plannedVoterIds: [],
+            ballots: {}
+        };
+        state.nextElectionStartDay = null;
+
+        var reasonLabel = reason === 'special'
+            ? 'A special election for Mayor has been called.'
+            : (reason === 'inaugural'
+                ? 'Town Hall is open! Nominations for Idle Town\'s first Mayor are underway.'
+                : 'Nominations are open for the upcoming Mayor election.');
+
+        emitNotice(
+            state,
+            stepNotices,
+            'c' + cycleId + ':nomination_open',
+            'nomination_open',
+            day,
+            minute,
+            reasonLabel + ' Voting is set for Day ' + votingDay + '.',
+            { cycleId: cycleId, reason: reason, votingDay: votingDay }
+        );
+    }
+
+    function evaluateNominations(state, eligibleResidents, townSeed, day, minute) {
+        var election = state.election;
+        if (!election || election.phase !== PHASES.NOMINATION) return;
+
+        var activeCount = getActiveCandidates(election).length;
+        if (activeCount >= state.config.maxCandidates) return;
+
+        var contenders = [];
+        for (var i = 0; i < eligibleResidents.length; i++) {
+            var res = eligibleResidents[i];
+            if (election.evaluatedNomineeIds[res.id]) continue;
+            election.evaluatedNomineeIds[res.id] = true;
+
+            var isIncumbent = state.office.mayorId === res.id;
+            var desire = evaluateCandidacyDesire(res, isIncumbent, townSeed, election.cycleId);
+            if (desire >= 0.48) {
+                contenders.push({
+                    resident: res,
+                    isIncumbent: isIncumbent,
+                    desire: desire
+                });
+            }
+        }
+
+        contenders.sort(function (a, b) {
+            if (b.desire !== a.desire) return b.desire - a.desire;
+            return a.resident.id < b.resident.id ? -1 : 1;
+        });
+
+        var usedFlavors = {};
+        for (var c = 0; c < election.candidates.length; c++) {
+            if (election.candidates[c].status === 'active') {
+                usedFlavors[election.candidates[c].flavorId] = true;
+            }
+        }
+
+        for (var k = 0; k < contenders.length && activeCount < state.config.maxCandidates; k++) {
+            var item = contenders[k];
+            var flavor = pickCampaignFlavor(item.resident, usedFlavors, townSeed, election.cycleId);
+            usedFlavors[flavor.id] = true;
+            election.candidates.push({
+                residentId: item.resident.id,
+                name: item.resident.name,
+                role: item.resident.role,
+                flavorId: flavor.id,
+                flavorLabel: flavor.label,
+                slogan: flavor.slogan,
+                isIncumbent: item.isIncumbent,
+                filedDay: day,
+                filedMinute: minute,
+                status: 'active'
+            });
+            activeCount += 1;
+        }
+    }
+
+    function scheduleGatherings(state, eligibleResidents, townSeed) {
+        var election = state.election;
+        if (!election || election.gatherings.length > 0) return;
+
+        var candidates = getActiveCandidates(election);
+        if (candidates.length === 0) return;
+
+        var windows = state.config.gatheringWindows;
+        var gIndex = 0;
+
+        for (var d = election.campaignStartDay; d < election.votingDay; d++) {
+            for (var w = 0; w < windows.length; w++) {
+                var cand = candidates[gIndex % candidates.length];
+                var flavor = FLAVOR_BY_ID[cand.flavorId] || CAMPAIGN_FLAVORS[0];
+                var win = windows[w];
+                var gId = 'g-' + election.cycleId + '-' + d + '-' + w;
+
+                // Pick planned attendees deterministically
+                var scoredAttendees = [];
+                for (var r = 0; r < eligibleResidents.length; r++) {
+                    var res = eligibleResidents[r];
+                    if (res.id === cand.residentId) continue;
+                    var rel = Object.prototype.hasOwnProperty.call(res.relationships, cand.residentId)
+                        ? res.relationships[cand.residentId]
+                        : 0;
+                    var interest =
+                        res.traits.sociability * 0.45 +
+                        res.traits.civic * 0.35 +
+                        rel * 0.3 +
+                        deterministicRange(townSeed, ['attend', gId, res.id], -0.25, 0.25);
+                    if (interest >= 0.35) {
+                        scoredAttendees.push({ id: res.id, score: interest });
+                    }
+                }
+                scoredAttendees.sort(function (a, b) {
+                    if (b.score !== a.score) return b.score - a.score;
+                    return a.id < b.id ? -1 : 1;
+                });
+
+                var maxAtt = state.config.maxAttendeesPerRally;
+                var plannedAttendeeIds = [];
+                for (var a = 0; a < scoredAttendees.length && a < maxAtt; a++) {
+                    plannedAttendeeIds.push(scoredAttendees[a].id);
+                }
+
+                var topicIdx = Math.floor(deterministicFloat(townSeed, ['topic', gId]) * flavor.speechTopics.length);
+                election.gatherings.push({
+                    id: gId,
+                    day: d,
+                    startMinute: win.startMinute,
+                    endMinute: win.endMinute,
+                    location: 'town_hall',
+                    candidateId: cand.residentId,
+                    candidateName: cand.name,
+                    flavorId: flavor.id,
+                    speechTopic: flavor.speechTopics[topicIdx] || flavor.summary,
+                    plannedSpeakerId: cand.residentId,
+                    plannedAttendeeIds: plannedAttendeeIds,
+                    observedSpeaker: false,
+                    observedSpeakerAt: null,
+                    observedAttendeeIds: [],
+                    swayAppliedTo: {},
+                    status: 'scheduled',
+                    resolution: null
+                });
+                gIndex += 1;
+            }
+        }
+    }
+
+    function applyGatheringSway(election, gathering, attendeeId, townSeed, isObserved) {
+        if (gathering.swayAppliedTo[attendeeId]) return;
+        gathering.swayAppliedTo[attendeeId] = true;
+
+        var swayKey = attendeeId + '->' + gathering.candidateId;
+        var prev = typeof election.campaignSway[swayKey] === 'number' ? election.campaignSway[swayKey] : 0;
+        var baseGain = isObserved
+            ? (gathering.observedSpeaker ? 0.22 : 0.14)
+            : 0.10;
+        var variance = deterministicRange(townSeed, ['sway', gathering.id, attendeeId], -0.05, 0.10);
+        election.campaignSway[swayKey] = clamp(prev + baseGain + variance, -0.4, 0.6);
+    }
+
+    function updateGatherings(state, residentMap, townSeed, day, minute, stepNotices) {
+        var election = state.election;
+        if (!election || !Array.isArray(election.gatherings)) return;
+
+        for (var i = 0; i < election.gatherings.length; i++) {
+            var g = election.gatherings[i];
+            if (g.status === 'held' || g.status === 'held_unobserved' || g.status === 'missed') {
+                continue;
+            }
+
+            if (day === g.day && minute >= g.startMinute && minute < g.endMinute) {
+                g.status = 'in_progress';
+                continue;
+            }
+
+            if (day > g.day || (day === g.day && minute >= g.endMinute)) {
+                var speakerAlive = Boolean(residentMap[g.candidateId] && residentMap[g.candidateId].isEligibleAdult);
+                var hadObservation = g.observedSpeaker || g.observedAttendeeIds.length > 0;
+
+                if (hadObservation) {
+                    g.status = 'held';
+                    g.resolution = 'observed';
+                    for (var oa = 0; oa < g.observedAttendeeIds.length; oa++) {
+                        applyGatheringSway(election, g, g.observedAttendeeIds[oa], townSeed, true);
+                    }
+                    emitNotice(
+                        state,
+                        stepNotices,
+                        'c' + election.cycleId + ':rally:' + g.id,
+                        'campaign_gathering',
+                        day,
+                        minute,
+                        g.candidateName + ' held a campaign gathering (' + g.observedAttendeeIds.length + ' attended) and ' + g.speechTopic + '.',
+                        { cycleId: election.cycleId, gatheringId: g.id, candidateId: g.candidateId, resolution: 'observed', attendees: g.observedAttendeeIds.length }
+                    );
+                } else if (state.config.requireObservedGatherings || !speakerAlive) {
+                    g.status = 'missed';
+                    g.resolution = 'missed';
+                } else {
+                    g.status = 'held_unobserved';
+                    g.resolution = 'planned_fallback';
+                    var presentPlanned = 0;
+                    for (var pa = 0; pa < g.plannedAttendeeIds.length; pa++) {
+                        var pid = g.plannedAttendeeIds[pa];
+                        if (residentMap[pid] && residentMap[pid].isEligibleAdult) {
+                            applyGatheringSway(election, g, pid, townSeed, false);
+                            presentPlanned += 1;
+                        }
+                    }
+                    emitNotice(
+                        state,
+                        stepNotices,
+                        'c' + election.cycleId + ':rally:' + g.id,
+                        'campaign_gathering',
+                        day,
+                        minute,
+                        g.candidateName + ' spoke at ' + g.location.replace(/_/g, ' ') + ' and ' + g.speechTopic + '.',
+                        { cycleId: election.cycleId, gatheringId: g.id, candidateId: g.candidateId, resolution: 'planned_fallback', attendees: presentPlanned }
+                    );
+                }
+            }
+        }
+    }
+
+    function concludeNoCandidates(state, day, minute, stepNotices) {
+        var election = state.election;
+        var retryDelay = computeRetryDelay(election.daysPerYear);
+        var summary = {
+            cycleId: election.cycleId,
+            reason: election.reason,
+            outcome: 'no_candidates',
+            concludedDay: day,
+            concludedMinute: minute,
+            winnerId: null,
+            winnerName: null,
+            wasTie: false,
+            tiedCandidateIds: [],
+            tieBreaker: null,
+            totalBallots: 0,
+            observedBallots: 0,
+            absenteeBallots: 0,
+            tally: {}
+        };
+        state.lastElection = summary;
+        state.history.push(summary);
+        if (state.history.length > MAX_HISTORY) {
+            state.history = state.history.slice(-MAX_HISTORY);
+        }
+        state.election = null;
+        state.nextElectionStartDay = day + retryDelay;
+
+        emitNotice(
+            state,
+            stepNotices,
+            'c' + summary.cycleId + ':no_candidates',
+            'election_no_candidates',
+            day,
+            minute,
+            'No residents filed to run for Mayor. The office remains vacant until Day ' + state.nextElectionStartDay + '.',
+            { cycleId: summary.cycleId, nextElectionStartDay: state.nextElectionStartDay }
+        );
+    }
+
+    function enterCampaignPhase(state, eligibleResidents, townSeed, day, minute, stepNotices) {
+        var election = state.election;
+        var active = getActiveCandidates(election);
+        if (active.length === 0) {
+            concludeNoCandidates(state, day, minute, stepNotices);
+            return;
+        }
+
+        election.phase = PHASES.CAMPAIGN;
+        election.phaseEnteredAt.campaign = { day: day, minute: minute };
+        scheduleGatherings(state, eligibleResidents, townSeed);
+
+        var names = active.map(function (c) {
+            return c.name + ' (' + c.flavorLabel + ')';
+        }).join(', ');
+
+        emitNotice(
+            state,
+            stepNotices,
+            'c' + election.cycleId + ':campaign_open',
+            'campaign_open',
+            day,
+            minute,
+            'Campaigning has begun! Candidates: ' + names + '.',
+            { cycleId: election.cycleId, candidateIds: active.map(function (c) { return c.residentId; }) }
+        );
+    }
+
+    function enterVotingPhase(state, eligibleResidents, day, minute, stepNotices) {
+        var election = state.election;
+        var active = getActiveCandidates(election);
+        if (active.length === 0) {
+            concludeNoCandidates(state, day, minute, stepNotices);
+            return;
+        }
+
+        election.phase = PHASES.VOTING;
+        election.phaseEnteredAt.voting = { day: day, minute: minute };
+        election.plannedVoterIds = eligibleResidents.map(function (r) { return r.id; });
+
+        emitNotice(
+            state,
+            stepNotices,
+            'c' + election.cycleId + ':voting_open',
+            'voting_open',
+            day,
+            minute,
+            'Polls are open at Town Hall until ' + formatClock(state.config.votingEndMinute) + '!',
+            {
+                cycleId: election.cycleId,
+                votingDay: election.votingDay,
+                votingEndMinute: state.config.votingEndMinute,
+                plannedVoters: election.plannedVoterIds.length
+            }
+        );
+    }
+
+    function closeVotingAndTally(state, eligibleResidents, residentMap, townSeed, day, minute, stepNotices) {
+        var election = state.election;
+        var active = getActiveCandidates(election);
+
+        if (active.length === 0) {
+            concludeNoCandidates(state, day, minute, stepNotices);
+            return;
+        }
+
+        // In passive/default mode, eligible residents who didn't have an observed vote cast an absentee ballot at poll close.
+        if (!state.config.requireObservedVotes) {
+            for (var i = 0; i < eligibleResidents.length; i++) {
+                var voter = eligibleResidents[i];
+                if (election.ballots[voter.id]) continue;
+                var choice = chooseVoteForResident(voter, active, election, townSeed);
+                if (choice) {
+                    election.ballots[voter.id] = {
+                        voterId: voter.id,
+                        candidateId: choice.candidateId,
+                        day: election.votingDay,
+                        minute: state.config.votingEndMinute,
+                        source: 'absentee',
+                        reason: choice.reason
+                    };
+                }
+            }
+        }
+
+        var activeById = {};
+        var tally = {};
+        for (var c = 0; c < active.length; c++) {
+            activeById[active[c].residentId] = active[c];
+            tally[active[c].residentId] = 0;
+        }
+
+        var totalBallots = 0;
+        var observedBallots = 0;
+        var absenteeBallots = 0;
+        var ballotKeys = Object.keys(election.ballots);
+        for (var b = 0; b < ballotKeys.length; b++) {
+            var ballot = election.ballots[ballotKeys[b]];
+            if (!activeById[ballot.candidateId]) continue;
+            tally[ballot.candidateId] += 1;
+            totalBallots += 1;
+            if (ballot.source === 'observed') observedBallots += 1;
+            else absenteeBallots += 1;
+        }
+
+        if (totalBallots === 0) {
+            var retryDelay = computeRetryDelay(election.daysPerYear);
+            var emptySummary = {
+                cycleId: election.cycleId,
+                reason: election.reason,
+                outcome: 'no_votes',
+                concludedDay: day,
+                concludedMinute: minute,
+                winnerId: null,
+                winnerName: null,
+                wasTie: false,
+                tiedCandidateIds: [],
+                tieBreaker: null,
+                totalBallots: 0,
+                observedBallots: 0,
+                absenteeBallots: 0,
+                tally: tally
+            };
+            state.lastElection = emptySummary;
+            state.history.push(emptySummary);
+            if (state.history.length > MAX_HISTORY) {
+                state.history = state.history.slice(-MAX_HISTORY);
+            }
+            state.election = null;
+            state.nextElectionStartDay = day + retryDelay;
+
+            emitNotice(
+                state,
+                stepNotices,
+                'c' + emptySummary.cycleId + ':no_votes',
+                'election_no_votes',
+                day,
+                minute,
+                'No ballots were cast before polls closed. A new election will begin on Day ' + state.nextElectionStartDay + '.',
+                { cycleId: emptySummary.cycleId, nextElectionStartDay: state.nextElectionStartDay }
+            );
+            return;
+        }
+
+        var topVotes = -1;
+        var leaders = [];
+        for (var k = 0; k < active.length; k++) {
+            var cid = active[k].residentId;
+            var v = tally[cid];
+            if (v > topVotes) {
+                topVotes = v;
+                leaders = [active[k]];
+            } else if (v === topVotes) {
+                leaders.push(active[k]);
+            }
+        }
+
+        var wasTie = leaders.length > 1;
+        var tiedIds = wasTie ? leaders.map(function (l) { return l.residentId; }) : [];
+        var winner = leaders[0];
+        var tieBreaker = null;
+
+        if (wasTie) {
+            tieBreaker = 'lot_draw';
+            var bestRoll = -1;
+            for (var t = 0; t < leaders.length; t++) {
+                var roll = deterministicFloat(townSeed, ['tiebreak', election.cycleId, election.votingDay, leaders[t].residentId]);
+                if (roll > bestRoll || (roll === bestRoll && leaders[t].residentId < winner.residentId)) {
+                    bestRoll = roll;
+                    winner = leaders[t];
+                }
+            }
+        }
+
+        var layout = computeCycleLayout(election.daysPerYear);
+        var termStartDay = election.votingDay;
+        var termEndDay = termStartDay + layout.termDays;
+
+        state.office.mayorId = winner.residentId;
+        state.office.mayorName = residentMap[winner.residentId] ? residentMap[winner.residentId].name : winner.name;
+        state.office.flavorId = winner.flavorId;
+        state.office.termNumber = (state.office.termNumber || 0) + 1;
+        state.office.termStartDay = termStartDay;
+        state.office.termEndDay = termEndDay;
+        state.office.termDaysPerYear = layout.daysPerYear;
+        state.office.vacancyReason = null;
+
+        // Schedule next regular election so its voting day lands on termEndDay
+        state.nextElectionStartDay = termEndDay - (layout.totalDays - 1);
+
+        var summary = {
+            cycleId: election.cycleId,
+            reason: election.reason,
+            outcome: wasTie ? 'elected_tiebreak' : 'elected',
+            concludedDay: day,
+            concludedMinute: minute,
+            winnerId: winner.residentId,
+            winnerName: state.office.mayorName,
+            winnerFlavorId: winner.flavorId,
+            termStartDay: termStartDay,
+            termEndDay: termEndDay,
+            wasTie: wasTie,
+            tiedCandidateIds: tiedIds,
+            tieBreaker: tieBreaker,
+            totalBallots: totalBallots,
+            observedBallots: observedBallots,
+            absenteeBallots: absenteeBallots,
+            tally: tally
+        };
+
+        state.lastElection = summary;
+        state.history.push(summary);
+        if (state.history.length > MAX_HISTORY) {
+            state.history = state.history.slice(-MAX_HISTORY);
+        }
+        state.election = null;
+
+        var noticeText;
+        if (wasTie) {
+            var tiedNames = leaders.map(function (l) { return l.name; }).join(' and ');
+            noticeText = 'Election tie between ' + tiedNames + ' (' + topVotes + ' votes each)! ' +
+                state.office.mayorName + ' wins the Town Hall lot draw and becomes Mayor through Day ' + termEndDay + '.';
+        } else {
+            noticeText = state.office.mayorName + ' has been elected Mayor with ' + topVotes + ' of ' + totalBallots +
+                ' votes (term: Day ' + termStartDay + ' to Day ' + termEndDay + ').';
+        }
+
+        emitNotice(
+            state,
+            stepNotices,
+            'c' + summary.cycleId + ':result',
+            'election_result',
+            day,
+            minute,
+            noticeText,
+            summary
+        );
+    }
+
+    // -----------------------------------------------------------------------
+    // Observation Handling (Observed Activities vs Planned Visits)
+    // -----------------------------------------------------------------------
+
+    function findGatheringForObservation(election, obs) {
+        if (!election || !Array.isArray(election.gatherings)) return null;
+        if (obs.gatheringId) {
+            for (var i = 0; i < election.gatherings.length; i++) {
+                if (election.gatherings[i].id === obs.gatheringId) return election.gatherings[i];
+            }
+        }
+        if (obs.intentId) {
+            for (var j = 0; j < election.gatherings.length; j++) {
+                var g = election.gatherings[j];
+                if (obs.intentId.indexOf(g.id) !== -1) return g;
+            }
+        }
+        var resId = String(obs.residentId);
+        for (var k = 0; k < election.gatherings.length; k++) {
+            var candG = election.gatherings[k];
+            if (candG.status === 'held' || candG.status === 'held_unobserved' || candG.status === 'missed') continue;
+            if (obs.type === 'campaign_speech' && candG.plannedSpeakerId === resId) return candG;
+            if (obs.type === 'attend_gathering' && candG.plannedAttendeeIds.indexOf(resId) !== -1) return candG;
+        }
+        return null;
+    }
+
+    function applyObservationInternal(state, obs, residentMap, townSeed, fallbackDay, fallbackMinute) {
+        if (!obs || typeof obs !== 'object' || obs.residentId === undefined || obs.residentId === null) {
+            return { accepted: false, reason: 'invalid_observation' };
+        }
+        var election = state.election;
+        if (!election) {
+            return { accepted: false, reason: 'no_active_election' };
+        }
+
+        var residentId = String(obs.residentId);
+        var obsDay = obs.day !== undefined ? toInt(obs.day, fallbackDay) : fallbackDay;
+        var obsMinute = obs.minute !== undefined ? clamp(toInt(obs.minute, fallbackMinute), 0, 1439) : fallbackMinute;
+        var type = String(obs.type || '').toLowerCase();
+
+        if (type === 'cast_vote' || type === 'vote') {
+            if (election.phase !== PHASES.VOTING) {
+                return { accepted: false, reason: 'not_voting_phase' };
+            }
+            if (election.ballots[residentId]) {
+                return { accepted: false, reason: 'duplicate_ballot' };
+            }
+            var voter = residentMap[residentId];
+            if (!voter || !voter.isEligibleAdult) {
+                return { accepted: false, reason: 'ineligible_voter' };
+            }
+            var active = getActiveCandidates(election);
+            if (active.length === 0) {
+                return { accepted: false, reason: 'no_active_candidates' };
+            }
+            var chosenId = null;
+            var reason = 'platform';
+            if (obs.candidateId !== undefined && obs.candidateId !== null) {
+                var forcedId = String(obs.candidateId);
+                for (var c = 0; c < active.length; c++) {
+                    if (active[c].residentId === forcedId) {
+                        chosenId = forcedId;
+                        reason = 'caller_observed';
+                        break;
+                    }
+                }
+            }
+            if (!chosenId) {
+                var choice = chooseVoteForResident(voter, active, election, townSeed);
+                if (!choice) return { accepted: false, reason: 'no_choice' };
+                chosenId = choice.candidateId;
+                reason = choice.reason;
+            }
+            election.ballots[residentId] = {
+                voterId: residentId,
+                candidateId: chosenId,
+                day: obsDay,
+                minute: obsMinute,
+                source: 'observed',
+                reason: reason
+            };
+            return { accepted: true, reason: 'recorded' };
+        }
+
+        if (type === 'campaign_speech') {
+            var speechGathering = findGatheringForObservation(election, obs);
+            if (!speechGathering) return { accepted: false, reason: 'gathering_not_found' };
+            if (speechGathering.plannedSpeakerId !== residentId) {
+                return { accepted: false, reason: 'not_scheduled_speaker' };
+            }
+            if (speechGathering.observedSpeaker) {
+                return { accepted: false, reason: 'duplicate_speech' };
+            }
+            speechGathering.observedSpeaker = true;
+            speechGathering.observedSpeakerAt = { day: obsDay, minute: obsMinute };
+            for (var a = 0; a < speechGathering.observedAttendeeIds.length; a++) {
+                applyGatheringSway(election, speechGathering, speechGathering.observedAttendeeIds[a], townSeed, true);
+            }
+            return { accepted: true, reason: 'recorded' };
+        }
+
+        if (type === 'attend_gathering') {
+            var attendGathering = findGatheringForObservation(election, obs);
+            if (!attendGathering) return { accepted: false, reason: 'gathering_not_found' };
+            if (attendGathering.observedAttendeeIds.indexOf(residentId) !== -1) {
+                return { accepted: false, reason: 'duplicate_attendance' };
+            }
+            if (residentMap[residentId] && !residentMap[residentId].isEligibleAdult) {
+                return { accepted: false, reason: 'ineligible_attendee' };
+            }
+            attendGathering.observedAttendeeIds.push(residentId);
+            applyGatheringSway(election, attendGathering, residentId, townSeed, true);
+            return { accepted: true, reason: 'recorded' };
+        }
+
+        return { accepted: false, reason: 'unknown_type' };
+    }
+
+    // -----------------------------------------------------------------------
+    // Activity Intent Generation (Planned Visits)
+    // -----------------------------------------------------------------------
+
+    function buildActiveIntents(state, day, minute, residentMap) {
+        var intents = [];
+        if (!state.hallOperational || !state.election) return intents;
+
+        var election = state.election;
+
+        if (election.phase === PHASES.CAMPAIGN && Array.isArray(election.gatherings)) {
+            for (var i = 0; i < election.gatherings.length; i++) {
+                var g = election.gatherings[i];
+                if (g.day !== day || minute < g.startMinute || minute >= g.endMinute) continue;
+                if (g.status === 'held' || g.status === 'held_unobserved' || g.status === 'missed') continue;
+
+                if (!g.observedSpeaker && (!residentMap || (residentMap[g.plannedSpeakerId] && residentMap[g.plannedSpeakerId].isEligibleAdult))) {
+                    intents.push({
+                        id: 'intent:speech:' + g.id + ':' + g.plannedSpeakerId,
+                        type: 'campaign_speech',
+                        residentId: g.plannedSpeakerId,
+                        role: 'speaker',
+                        gatheringId: g.id,
+                        candidateId: g.candidateId,
+                        flavorId: g.flavorId,
+                        location: g.location,
+                        day: g.day,
+                        startMinute: g.startMinute,
+                        endMinute: g.endMinute,
+                        status: 'planned'
+                    });
+                }
+
+                for (var a = 0; a < g.plannedAttendeeIds.length; a++) {
+                    var attId = g.plannedAttendeeIds[a];
+                    if (g.observedAttendeeIds.indexOf(attId) !== -1) continue;
+                    if (residentMap && (!residentMap[attId] || !residentMap[attId].isEligibleAdult)) continue;
+                    intents.push({
+                        id: 'intent:attend:' + g.id + ':' + attId,
+                        type: 'attend_gathering',
+                        residentId: attId,
+                        role: 'attendee',
+                        gatheringId: g.id,
+                        candidateId: g.candidateId,
+                        flavorId: g.flavorId,
+                        location: g.location,
+                        day: g.day,
+                        startMinute: g.startMinute,
+                        endMinute: g.endMinute,
+                        status: 'planned'
+                    });
+                }
+            }
+        } else if (election.phase === PHASES.VOTING) {
+            if (day === election.votingDay && minute >= state.config.votingStartMinute && minute < state.config.votingEndMinute) {
+                for (var v = 0; v < election.plannedVoterIds.length; v++) {
+                    var voterId = election.plannedVoterIds[v];
+                    if (election.ballots[voterId]) continue;
+                    if (residentMap && (!residentMap[voterId] || !residentMap[voterId].isEligibleAdult)) continue;
+                    intents.push({
+                        id: 'intent:vote:c' + election.cycleId + ':' + voterId,
+                        type: 'cast_vote',
+                        residentId: voterId,
+                        cycleId: election.cycleId,
+                        location: 'town_hall',
+                        day: election.votingDay,
+                        startMinute: state.config.votingStartMinute,
+                        endMinute: state.config.votingEndMinute,
+                        status: 'planned'
+                    });
+                }
+            }
+        }
+
+        return intents;
+    }
+
+    // -----------------------------------------------------------------------
+    // Main Step Function
+    // -----------------------------------------------------------------------
+
+    function step(prevState, input) {
+        var state = hydrateState(prevState);
+        var inp = input && typeof input === 'object' ? input : {};
+        var day = Math.max(0, toInt(inp.day, state.lastTick ? state.lastTick.day : 0));
+        var minute = clamp(toInt(inp.minute, state.lastTick ? state.lastTick.minute : 0), 0, 1439);
+        var daysPerYear = Math.max(1, toInt(inp.daysPerYear, state.office.termDaysPerYear || 28));
+        var townSeed = inp.townSeed !== undefined && inp.townSeed !== null ? inp.townSeed : 0;
+        var hallOperational = Boolean(inp.hallOperational);
+        var normalized = normalizeResidents(inp.residents);
+        var residentMap = normalized.byId;
+        var eligible = normalized.eligible;
+        var stepNotices = [];
+
+        // Always enforce no phantom/absent mayor even if Town Hall is temporarily closed.
+        checkIncumbentPresence(state, residentMap, day, minute, stepNotices);
+        pruneDepartedCandidates(state, residentMap, day, minute, stepNotices);
+
+        state.hallOperational = hallOperational;
+
+        if (!hallOperational) {
+            state.lastTick = { day: day, minute: minute };
+            return {
+                state: state,
+                intents: [],
+                notices: stepNotices,
+                mayorId: state.office.mayorId,
+                phase: state.election ? state.election.phase : PHASES.IDLE
+            };
+        }
+
+        // Check if a sitting mayor's 2-year term has expired with no election yet started.
+        checkExpiredTerm(state, day, minute, stepNotices);
+
+        // Apply any caller-supplied observations for the currently active phase before closing windows.
+        var pendingObs = Array.isArray(inp.observations) ? inp.observations : [];
+        var appliedObsFlags = [];
+        for (var oi = 0; oi < pendingObs.length; oi++) {
+            var preRes = applyObservationInternal(state, pendingObs[oi], residentMap, townSeed, day, minute);
+            appliedObsFlags.push(preRes.accepted);
+        }
+
+        // Bounded state-machine loop to handle normal progression or multi-day skips cleanly.
+        for (var guard = 0; guard < 8; guard++) {
+            var beforePhase = state.election ? state.election.phase : PHASES.IDLE;
+            var beforeCycle = state.election ? state.election.cycleId : 0;
+
+            if (!state.election) {
+                var shouldStart = false;
+                var startReason = 'regular';
+                var scheduledStart = day;
+
+                if (!state.office.mayorId && state.nextElectionStartDay === null) {
+                    shouldStart = true;
+                    startReason = state.office.termNumber === 0 ? 'inaugural' : 'special';
+                    scheduledStart = day;
+                } else if (state.nextElectionStartDay !== null && day >= state.nextElectionStartDay) {
+                    shouldStart = true;
+                    startReason = state.office.mayorId ? 'regular' : 'special';
+                    scheduledStart = state.nextElectionStartDay;
+                }
+
+                if (shouldStart) {
+                    startElection(state, scheduledStart, daysPerYear, startReason, day, minute, stepNotices);
+                } else {
+                    break;
+                }
+            }
+
+            if (state.election && state.election.phase === PHASES.NOMINATION) {
+                evaluateNominations(state, eligible, townSeed, day, minute);
+
+                if (day >= state.election.campaignStartDay) {
+                    if (state.election.campaignStartDay < state.election.votingDay) {
+                        enterCampaignPhase(state, eligible, townSeed, day, minute, stepNotices);
+                    } else {
+                        enterVotingPhase(state, eligible, day, minute, stepNotices);
+                    }
+                }
+            }
+
+            if (state.election && state.election.phase === PHASES.CAMPAIGN) {
+                updateGatherings(state, residentMap, townSeed, day, minute, stepNotices);
+                if (day >= state.election.votingDay && (day > state.election.votingDay || minute >= state.config.votingStartMinute)) {
+                    enterVotingPhase(state, eligible, day, minute, stepNotices);
+                }
+            }
+
+            if (state.election && state.election.phase === PHASES.VOTING) {
+                // Keep plannedVoterIds up to date with any eligible resident present on voting day
+                for (var ev = 0; ev < eligible.length; ev++) {
+                    if (state.election.plannedVoterIds.indexOf(eligible[ev].id) === -1) {
+                        state.election.plannedVoterIds.push(eligible[ev].id);
+                    }
+                }
+
+                // Retry any observations that arrived on the exact tick voting opened
+                for (var oj = 0; oj < pendingObs.length; oj++) {
+                    if (!appliedObsFlags[oj]) {
+                        var postRes = applyObservationInternal(state, pendingObs[oj], residentMap, townSeed, day, minute);
+                        if (postRes.accepted) appliedObsFlags[oj] = true;
+                    }
+                }
+
+                if (day > state.election.votingDay || (day === state.election.votingDay && minute >= state.config.votingEndMinute)) {
+                    closeVotingAndTally(state, eligible, residentMap, townSeed, day, minute, stepNotices);
+                }
+            }
+
+            var afterPhase = state.election ? state.election.phase : PHASES.IDLE;
+            var afterCycle = state.election ? state.election.cycleId : 0;
+            if (afterPhase === beforePhase && afterCycle === beforeCycle) {
+                break;
+            }
+        }
+
+        // One more pass for observations if we just transitioned into campaign phase on this tick
+        for (var ok = 0; ok < pendingObs.length; ok++) {
+            if (!appliedObsFlags[ok]) {
+                applyObservationInternal(state, pendingObs[ok], residentMap, townSeed, day, minute);
+            }
+        }
+
+        state.lastTick = { day: day, minute: minute };
+        var intents = buildActiveIntents(state, day, minute, residentMap);
+
+        return {
+            state: state,
+            intents: intents,
+            notices: stepNotices,
+            mayorId: state.office.mayorId,
+            phase: state.election ? state.election.phase : PHASES.IDLE
+        };
+    }
+
+    function recordObservation(prevState, observation, context) {
+        var state = hydrateState(prevState);
+        var ctx = context && typeof context === 'object' ? context : {};
+        var normalized = normalizeResidents(ctx.residents);
+        var townSeed = ctx.townSeed !== undefined && ctx.townSeed !== null ? ctx.townSeed : 0;
+        var day = ctx.day !== undefined ? toInt(ctx.day, 0) : (state.lastTick ? state.lastTick.day : 0);
+        var minute = ctx.minute !== undefined ? clamp(toInt(ctx.minute, 0), 0, 1439) : (state.lastTick ? state.lastTick.minute : 0);
+        var res = applyObservationInternal(state, observation, normalized.byId, townSeed, day, minute);
+        return {
+            state: state,
+            accepted: res.accepted,
+            reason: res.reason,
+            notices: []
+        };
+    }
+
+    // -----------------------------------------------------------------------
+    // Read-Only Query Helpers
+    // -----------------------------------------------------------------------
+
+    function getMayor(state) {
+        var s = state && state.office ? state.office : createState().office;
+        var flavor = s.flavorId ? FLAVOR_BY_ID[s.flavorId] || null : null;
+        return {
+            mayorId: s.mayorId,
+            mayorName: s.mayorName,
+            flavorId: s.flavorId,
+            flavorLabel: flavor ? flavor.label : null,
+            slogan: flavor ? flavor.slogan : null,
+            termNumber: s.termNumber,
+            termStartDay: s.termStartDay,
+            termEndDay: s.termEndDay,
+            vacancyReason: s.vacancyReason
+        };
+    }
+
+    function getElectionSummary(state) {
+        if (!state) return null;
+        if (!state.election) {
+            return {
+                phase: PHASES.IDLE,
+                nextElectionStartDay: state.nextElectionStartDay,
+                lastElection: state.lastElection ? clonePlain(state.lastElection) : null
+            };
+        }
+        var e = state.election;
+        var observedVotes = 0;
+        var absenteeVotes = 0;
+        var bKeys = Object.keys(e.ballots);
+        for (var i = 0; i < bKeys.length; i++) {
+            if (e.ballots[bKeys[i]].source === 'observed') observedVotes += 1;
+            else absenteeVotes += 1;
+        }
+        return {
+            phase: e.phase,
+            cycleId: e.cycleId,
+            reason: e.reason,
+            nominationStartDay: e.nominationStartDay,
+            campaignStartDay: e.campaignStartDay,
+            votingDay: e.votingDay,
+            candidates: clonePlain(e.candidates),
+            gatherings: clonePlain(e.gatherings),
+            plannedVoterCount: e.plannedVoterIds.length,
+            observedVoteCount: observedVotes,
+            absenteeVoteCount: absenteeVotes
+        };
+    }
+
+    function getActiveIntents(state, day, minute, residents) {
+        var s = hydrateState(state);
+        var map = Array.isArray(residents) ? normalizeResidents(residents).byId : null;
+        return buildActiveIntents(s, toInt(day, 0), clamp(toInt(minute, 0), 0, 1439), map);
+    }
+
+    function getCampaignFlavor(flavorId) {
+        return FLAVOR_BY_ID[flavorId] || null;
+    }
+
+    var Governance = Object.freeze({
+        VERSION: VERSION,
+        PHASES: PHASES,
+        CAMPAIGN_FLAVORS: CAMPAIGN_FLAVORS,
+        createState: createState,
+        hydrateState: hydrateState,
+        step: step,
+        recordObservation: recordObservation,
+        getMayor: getMayor,
+        getElectionSummary: getElectionSummary,
+        getActiveIntents: getActiveIntents,
+        getCampaignFlavor: getCampaignFlavor
+    });
+
+    root.IdleTown.Governance = Governance;
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));
+;
+
+// src/governanceAdapter.js
+(function(global){
+  'use strict';
+  const IdleTown=global.IdleTown=global.IdleTown||{};
+  const ACT={campaign_speech:'Meeting voters',attend_gathering:'Hearing candidates',cast_vote:'Casting a ballot'};
+  function createState(saved){
+    return {
+      rules:saved?.rules ? IdleTown.Governance.hydrateState(saved.rules) :
+        IdleTown.Governance.createState({requireObservedGatherings:true,
+          gatheringWindows:[{startMinute:720,endMinute:855},{startMinute:945,endMinute:1080}]}),
+      nextCheck:Number.isSafeInteger(saved?.nextCheck)?saved.nextCheck:0,
+      assignedMayorId:typeof saved?.assignedMayorId==='string'?saved.assignedMayorId:null,
+      formerJob:saved?.formerJob||null,
+      journeys:saved?.journeys||{}
+    };
+  }
+  function updateJob(sim,state,winner,hall){
+    if (!hall) return;
+    if(!state.assignedMayorId){
+      const acting=sim.residents.find(r=>r.role==='Mayor' && (r.workBuildingId===hall.id || r.workType==='town_hall'));
+      if(acting){
+        state.assignedMayorId=acting.id;
+        state.formerJob={role:'Clerk',workType:'town_hall',workBuildingId:hall.id,shiftStart:510,shiftEnd:1005};
+      }
+    }
+    if(winner && winner===state.assignedMayorId){
+      const officer=sim.residentById[winner];
+      if(officer && (officer.role!=='Mayor' || officer.workBuildingId!==hall.id)){
+        Object.assign(officer,{role:'Mayor',workType:'town_hall',workBuildingId:hall.id,shiftStart:525,shiftEnd:1020});
+      }
+      return;
+    }
+    if(!winner && !state.rules.lastElection) return;
+    const old=sim.residentById[state.assignedMayorId];
+    if(old && old.role==='Mayor'){
+      const job=state.formerJob;
+      Object.assign(old,job && (!job.workBuildingId||sim.buildingById[job.workBuildingId])?job:
+        {role:'Clerk',workType:'town_hall',workBuildingId:hall.id,shiftStart:510,shiftEnd:1005});
+    }
+    const elected=winner&&sim.residentById[winner];
+    state.assignedMayorId=elected?.id||null;
+    state.formerJob=null;
+    if(!elected) return;
+    const {role,workType,workBuildingId,shiftStart,shiftEnd}=elected;
+    state.formerJob={role,workType,workBuildingId,shiftStart,shiftEnd};
+    Object.assign(elected,{role:'Mayor',workType:'town_hall',workBuildingId:hall.id,shiftStart:525,shiftEnd:1020});
+  }
+  function safeToLeave(sim,r,destination,intent){
+    const opts=r.pendingActionOpts||{}, campaign=intent.type!=='cast_vote';
+    const speaker=intent.type==='campaign_speech';
+    const distance=Math.hypot(r.x-destination.doorTile.x,r.y-destination.doorTile.y);
+    const lunch=campaign && distance<35 && (sim.state.settlement?.townFund||0)>=2;
+    if((r.state!=='activity' && !(campaign && r.state==='walking')) || r.carTrip || r.boatTrip || r.life?.episode ||
+      opts.isBuildShift || opts.isStudyShift || opts.meetupId ||
+      (!lunch && (r.needs?.hunger??100)<24) || (r.needs?.energy??100)<26 || (r.needs?.health??100)<52 ||
+      sim.state.civic?.active?.residentId===r.id || opts.actionId==='shelter_from_weather') return false;
+    if(r.currentPlaceId===destination.id) return true;
+    if((opts.isWorkShift && !(campaign && (speaker || distance<20))) || sim.state.worldEffects?.severeStorm || sim.weather.state.condition==='storm') return false;
+    return true;
+  }
+  function step(sim){
+    const a=sim.state.governance, {day,minutes}=sim.state.clock;
+    const now=(day-1)*1440+minutes;
+    if(now<a.nextCheck) return;
+    a.nextCheck=Math.floor(now/15)*15+15;
+    const hall=(sim.buildingsByType.town_hall||[]).find(b=>!b.construction?.active);
+    if(!hall && !a.rules.hallOperational) return;
+    const observations=[];
+    for(const [id,j] of Object.entries(a.journeys)){
+      const r=sim.residentById[id];
+      if(!r || j.day!==day || minutes>=j.endMinute){delete a.journeys[id];continue;}
+      if(r.currentPlaceId===j.hallId && r.indoors && r.currentActivity===ACT[j.type] && r.state==='activity'){
+        observations.push({type:j.type,residentId:id,intentId:j.id,gatheringId:j.gatheringId,day,minute:Math.floor(minutes)});
+        if(j.type!=='cast_vote' && r.needs.hunger<35 && (sim.state.settlement?.townFund||0)>=2){
+          sim.state.settlement.townFund-=2;
+          r.needs.hunger=Math.min(100,r.needs.hunger+24); // Campaign refreshments paid by the town fund.
+        }
+        if(j.type==='campaign_speech'){
+          const f=IdleTown.Governance.getCampaignFlavor(j.flavorId);
+          if(f)sim.showBubble(r,f.slogan,'talk',12);
+        }
+        delete a.journeys[id];
+      }else if(r.targetPlaceId!==j.hallId || r.pendingActivity!==ACT[j.type]) delete a.journeys[id];
+    }
+    const out=IdleTown.Governance.step(a.rules,{day,minute:Math.floor(minutes),
+      daysPerYear:IdleTown.Calendar.DAYS_PER_YEAR,townSeed:sim.state.seed,hallOperational:!!hall,
+      residents:sim.residents,observations});
+    a.rules=out.state;
+    updateJob(sim,a,out.mayorId,hall);
+    if(!hall)return;
+    let left=Math.max(0,8-Object.keys(a.journeys).length);
+    for(const intent of out.intents){
+      if(left<1)break;
+      const r=sim.residentById[intent.residentId];
+      if(!r || a.journeys[r.id] || !safeToLeave(sim,r,hall,intent))continue;
+      const flavor=IdleTown.Governance.getCampaignFlavor(intent.flavorId);
+      const activity=ACT[intent.type];
+      const reason=intent.type==='cast_vote'?'Election day at Town Hall':'Town Hall campaign gathering'+(flavor?' · '+flavor.label:'');
+      if(activity && sim.assignDestination(r,hall,activity,reason,intent.type==='cast_vote'?20:32,{actionId:'governance_'+intent.type})){
+        a.journeys[r.id]={...intent,hallId:hall.id};left--;
+      }
+    }
+    for(const n of out.notices){
+      if(!n.text)continue;
+      sim.addChronicle(n.text,'town');
+      sim.pushMoment(n.text,n.type.includes('vot')?'🗳':'🏛','town',{type:'building',id:hall.id});
+      const r=out.mayorId&&sim.residentById[out.mayorId];
+      if(r && n.type==='election_result'){
+        sim.recordLifeMilestone(r,{kind:'career',subtype:'elected_mayor',importance:84,
+          title:'Elected Mayor',summary:n.text,dedupeKey:'elected:'+day});
+      }
+    }
+  }
+  IdleTown.GovernanceAdapter={createState,step};
+})(typeof globalThis!=='undefined'?globalThis:window);
 ;
 
 // src/simulation.js
@@ -14997,22 +18683,6 @@
 
   function hasQuirk(res, quirkId) {
     return Array.isArray(res.quirks) && res.quirks.indexOf(quirkId) !== -1;
-  }
-
-  function getEmotionLabel(res, worldEffects) {
-    const needs = res.needs;
-    if (worldEffects && worldEffects.powerOut && !res.indoors && needs.mood < 58) return 'Startled';
-    if (worldEffects && worldEffects.severeStorm && !res.indoors && needs.mood < 64) return 'Startled';
-    if (needs.health < 48) return 'Unwell';
-    if (needs.energy < 24) return 'Exhausted';
-    if (needs.hunger < 26) return 'Hungry';
-    if (needs.energy < 40 && needs.mood < 48) return 'Stressed';
-    if (needs.social < 28) return 'Lonely';
-    if (needs.mood < 38) return 'Melancholy';
-    if (needs.mood >= 76 && res.traits.curiosity >= 0.72) return 'Inspired';
-    if (needs.mood >= 78 && needs.energy >= 48) return 'Joyful';
-    if (needs.mood >= 60) return 'Content';
-    return 'Calm';
   }
 
   /**
@@ -15092,7 +18762,7 @@
       }
     }
 
-    const town = TownGen.generateTown(seed, { mode: townMode, worldGenVersion });
+    const town = TownGen.generateTown(seed, { mode: townMode, worldGenVersion, foundingHall: !savedSnapshot || !!savedSnapshot.dynamicTown?.buildings?.some(b => b.type === 'town_hall' && b.foundingLandmark) });
     const pathCacheId = nextPathCacheId++;
     if (isSettlementSave) {
       const dt = savedSnapshot.dynamicTown;
@@ -15335,7 +19005,10 @@
       townMode,
       town,
       settlement,
+      governance: IdleTown.GovernanceAdapter ? IdleTown.GovernanceAdapter.createState(savedSnapshot && savedSnapshot.governance) : null,
       civic: IdleTown.Civic ? IdleTown.Civic.createState(savedSnapshot && savedSnapshot.civic) : null,
+      treasury: townMode === 'settlement' && IdleTown.Treasury ? IdleTown.Treasury.createState(savedSnapshot && savedSnapshot.treasury, settlement && settlement.enabled ? settlement.townFund : 180) : null,
+      housingMarket: townMode === 'settlement' && IdleTown.HousingMarket ? IdleTown.HousingMarket.createState(savedSnapshot && savedSnapshot.housingMarket) : null,
       clock,
       date: Calendar.dateForDay(clock.day),
       weather,
@@ -15456,7 +19129,7 @@
         let dropIdx = -1;
         for (let i = res.memories.length - 1; i >= 6; i--) {
           const tag = res.memories[i].tag;
-          if (tag === 'social' || tag === 'daily' || tag === 'economy') {
+          if (tag === 'social' || tag === 'awkward_chat' || tag === 'daily' || tag === 'economy') {
             dropIdx = i;
             break;
           }
@@ -15839,8 +19512,12 @@
             shop.salesToday += 1;
             state.economy.totalSales += price;
             updateShopPricing(stype);
-            if (IdleTown.Settlement && state.settlement && state.settlement.enabled) {
+            if (state.treasury) {
+              IdleTown.Treasury.collectSalesTax(simApi, stype, price);
+            } else if (IdleTown.Settlement && state.settlement && state.settlement.enabled) {
               IdleTown.Settlement.addTownFund(simApi, 2);
+            }
+            if (IdleTown.Settlement && state.settlement && state.settlement.enabled) {
               if (stype === 'supply_camp' && !(buildingsByType.bakery || []).some(function (b) { return isBuildingOpenFn(b); }) &&
                   !(buildingsByType.diner || []).some(function (b) { return isBuildingOpenFn(b); })) {
                 IdleTown.Settlement.noteUnmetNeed(simApi, 'food');
@@ -16217,6 +19894,7 @@
 
       const prevAffinity = relA.affinity;
       const prevStatus = relA.status;
+      let mixedImpressions = false;
       if (tense) {
         const drop = prevStatus === 'partner' ? 12 : 6;
         relA.affinity = clamp(relA.affinity - drop, 0, 100);
@@ -16253,36 +19931,54 @@
           });
         }
       } else {
-        const deltaAffinity = makingUp ? rng.int(7, 11) : rng.int(4, 9);
-        relA.affinity = clamp(relA.affinity + deltaAffinity, 0, 100);
-        relB.affinity = clamp(relB.affinity + deltaAffinity, 0, 100);
-        if (relA.status !== 'partner' && (relA.status !== 'strained' || makingUp)) {
-          relA.status = relA.affinity >= 65 ? 'close_friend' : relA.affinity >= 35 ? 'friend' : 'neighbor';
-          relB.status = relA.status;
-        }
+        const warmth = makingUp ? rng.int(7, 11) : rng.int(4, 9);
+        const legacyEffect = { affinityDelta: warmth, socialDelta: 18, moodDelta: 7, reaction: 'warm', memoryTag: 'social', memoryValence: 2 };
+        const engine = IdleTown.RelationshipEngine;
+        const useEngine = engine && !makingUp && Math.max(relA.affinity, relB.affinity) >= 28;
+        const context = function (r, rel) {
+          return {
+            affinity: rel.affinity, mood: r.needs.mood, sociability: r.traits.sociability,
+            optimism: r.traits.optimism, stressed: r.emotion === 'Stressed', neighborly: hasQuirk(r, 'neighborly')
+          };
+        };
+        // Fork so appraisal doesn't consume the scheduler's random stream.
+        const samples = useEngine ? rng.fork(a.id + ':' + b.id + ':chat:' + state.simTick) : null;
+        const appraisals = useEngine ? engine.resolveConversation({
+          initiator: context(a, relA), recipient: context(b, relB), tone: 0.55,
+          warmth, initiatorRoll: samples.next(), recipientRoll: samples.next()
+        }) : null;
+        // Start with clearly mixed impressions between familiar residents.
+        // Small talk between strangers, mutual warmth, and reconciliations
+        // keep the established behavior while this rule is bounded.
+        mixedImpressions = !!appraisals && appraisals.some(function (e) { return e.reaction === 'warm'; }) &&
+          appraisals.some(function (e) { return e.reaction === 'awkward'; });
+        const effects = mixedImpressions ? appraisals : [legacyEffect, legacyEffect];
 
-        a.needs.social = clamp(a.needs.social + 18, 0, 100);
-        b.needs.social = clamp(b.needs.social + 18, 0, 100);
-        a.needs.mood = clamp(a.needs.mood + 7, 0, 100);
-        b.needs.mood = clamp(b.needs.mood + 7, 0, 100);
-
-        const memTextA = makingUp
-          ? 'Cleared the air with ' + b.name + ' ' + where + '.'
-          : 'Chatted with ' + b.name + ' ' + where + '.';
-        const memTextB = makingUp
-          ? 'Cleared the air with ' + a.name + ' ' + where + '.'
-          : 'Chatted with ' + a.name + ' ' + where + '.';
-
-        pushMemory(a, memTextA, { tag: 'social', placeId: curPlace ? curPlace.id : null, targetId: b.id, valence: 2 });
-        pushMemory(b, memTextB, { tag: 'social', placeId: curPlace ? curPlace.id : null, targetId: a.id, valence: 2 });
+        const apply = function (viewer, other, rel, value) {
+          rel.affinity = clamp(rel.affinity + value.affinityDelta, 0, 100);
+          if (rel.status !== 'partner' && (rel.status !== 'strained' || makingUp)) {
+            rel.status = rel.affinity >= 65 ? 'close_friend' : rel.affinity >= 35 ? 'friend' : 'neighbor';
+          }
+          viewer.needs.social = clamp(viewer.needs.social + value.socialDelta, 0, 100);
+          viewer.needs.mood = clamp(viewer.needs.mood + value.moodDelta, 0, 100);
+          const note = makingUp ? 'Cleared the air with ' :
+            value.reaction === 'awkward' ? 'Felt awkward with ' : 'Chatted with ';
+          pushMemory(viewer, note + other.name + ' ' + where + '.', {
+            tag: value.memoryTag, placeId: curPlace ? curPlace.id : null,
+            targetId: other.id, valence: value.memoryValence
+          });
+        };
+        apply(a, b, relA, effects[0]);
+        apply(b, a, relB, effects[1]);
+        if (!mixedImpressions && prevStatus !== 'partner' && (prevStatus !== 'strained' || makingUp) && relB.status !== 'partner') relB.status = relA.status;
 
         if (makingUp) {
           addChronicle(a.firstName + ' and ' + b.firstName + ' patched things up ' + where + '.', 'social');
           pushMoment(a.firstName + ' & ' + b.firstName + ' made up ' + where + '.', '🤝', 'social', curPlace ? { type: 'building', id: curPlace.id } : { type: 'resident', id: a.id });
-        } else if (prevAffinity < 65 && relA.affinity >= 65) {
+        } else if (prevAffinity < 65 && relA.affinity >= 65 && (!mixedImpressions || relB.affinity >= 65)) {
           addChronicle(a.firstName + ' and ' + b.firstName + ' became close friends ' + where + '.', 'social');
           pushMoment(a.firstName + ' & ' + b.firstName + ' became close friends ' + where + '!', '💛', 'social', curPlace ? { type: 'building', id: curPlace.id } : { type: 'resident', id: a.id });
-        } else if (relA.chats === 0) {
+        } else if (relA.chats === 0 && effects.every(function (e) { return e.reaction === 'warm'; })) {
           addChronicle(a.firstName + ' and ' + b.firstName + ' shared a warm conversation ' + where + '.', 'social');
         }
       }
@@ -16291,7 +19987,9 @@
       relB.chats += 1;
       relA.lastMetDay = state.clock.day;
       relB.lastMetDay = state.clock.day;
-      if (!tense && IdleTown.Life && IdleTown.Life.evaluateRelationshipTransition) {
+      // Do not turn a one-sided impression into a shared life milestone.
+      if (!tense && (!mixedImpressions || (relA.affinity >= 65 && relB.affinity >= 65)) &&
+          IdleTown.Life && IdleTown.Life.evaluateRelationshipTransition) {
         IdleTown.Life.evaluateRelationshipTransition(simApi, a, b, prevStatus, prevAffinity, {
           place: curPlace,
           where
@@ -16819,6 +20517,8 @@
         }
         if (IdleTown.Life) IdleTown.Life.newDay(simApi);
         if (IdleTown.Settlement && state.settlement && state.settlement.enabled) IdleTown.Settlement.newDay(simApi);
+        if (state.treasury) IdleTown.Treasury.newDay(simApi);
+        if (state.housingMarket) IdleTown.HousingMarket.newDay(simApi);
         addChronicle('Day ' + state.clock.day + ' begins in ' + town.name + '.', 'town');
       }
 
@@ -16853,13 +20553,16 @@
 
       checkTownRituals();
       if (IdleTown.Civic && state.civic) IdleTown.Civic.step(simApi, dtMin);
+      if (IdleTown.Treasury && state.treasury) IdleTown.Treasury.step(simApi, dtMin);
       if (IdleTown.Settlement && state.settlement && state.settlement.enabled) IdleTown.Settlement.step(simApi, dtMin);
+      if (state.governance) IdleTown.GovernanceAdapter.step(simApi);
       if (IdleTown.Garden && IdleTown.Garden.stepTown) IdleTown.Garden.stepTown(simApi, dtMin);
       if (IdleTown.Life) IdleTown.Life.stepTown(simApi, dtMin);
       stepBus(dtMin);
       stepVehicles(dtMin);
       stepVisitor(dtMin);
 
+      const roadMult = state.treasury ? IdleTown.Treasury.getRoadSpeedMultiplier(state.treasury) : 1;
       // Update each resident
       for (let i = 0; i < residents.length; i++) {
         const r = residents[i];
@@ -16892,11 +20595,8 @@
             r.currentPlaceId = null;
             chooseNextBehavior(r);
           } else if (r.state === 'activity') {
-            r.needs.mood = clamp(r.needs.mood + 0.24 * dtMin, 0, 100);
-            if (natureAction === 'picnic') {
-              r.needs.hunger = clamp(r.needs.hunger + 0.35 * dtMin, 0, 100);
-              r.needs.social = clamp(r.needs.social + 0.46 * dtMin, 0, 100);
-            } else if (natureAction === 'boat' && r.boatTrip && site && site.boatLoop && site.boatLoop.length >= 2) {
+            IdleTown.ActivityEffects.advanceOuting(r.needs, dtMin, natureAction);
+            if (natureAction === 'boat' && r.boatTrip && site && site.boatLoop && site.boatLoop.length >= 2) {
               const totalDur = Nature.ACTIONS.boat.duration || 42;
               const elapsed = clamp(1 - r.activityTimer / totalDur, 0, 1);
               r.boatTrip.progress = elapsed;
@@ -16914,7 +20614,7 @@
               else if (Math.abs(dy) > 0.001) r.dir = dy >= 0 ? 'down' : 'up';
               r.x = nx;
               r.y = ny;
-              r.needs.mood = clamp(r.needs.mood + 0.12 * dtMin, 0, 100);
+              IdleTown.ActivityEffects.advanceBoatMotionBonus(r.needs, dtMin);
             } else if (natureAction === 'walk_trail' && r.trailWalk && site && site.trailPoints && site.trailPoints.length >= 2) {
               const totalDur = Nature.ACTIONS.walk_trail.duration || 36;
               const elapsed = clamp(1 - r.activityTimer / totalDur, 0, 1);
@@ -16940,23 +20640,10 @@
           }
         }
 
-        // Needs dynamics
-        if (r.state === 'sleeping') {
-          r.needs.energy = clamp(r.needs.energy + 0.34 * dtMin, 0, 100);
-          r.needs.health = clamp(r.needs.health + 0.08 * dtMin, 0, 100);
-          r.needs.hunger = clamp(r.needs.hunger - 0.042 * dtMin, 0, 100);
-        } else {
-          r.needs.energy = clamp(r.needs.energy - 0.072 * dtMin, 0, 100);
-          r.needs.hunger = clamp(r.needs.hunger - 0.11 * dtMin, 0, 100);
-          r.needs.social = clamp(r.needs.social - 0.062 * dtMin, 0, 100);
-
-          if (wet && !r.indoors && r.state !== 'driving' && r.holding !== 'umbrella') {
-            r.needs.health = clamp(r.needs.health - 0.09 * dtMin, 0, 100);
-            r.needs.mood = clamp(r.needs.mood - 0.08 * dtMin, 0, 100);
-          } else {
-            r.needs.health = clamp(r.needs.health + 0.015 * dtMin, 0, 100);
-          }
-        }
+        // Pass facts, not the town, across the Needs boundary.
+        const needs = IdleTown.Needs;
+        needs.advanceBaseline(r.needs, dtMin, r.state === 'sleeping',
+          wet && !r.indoors && r.state !== 'driving' && r.holding !== 'umbrella');
 
         if (IdleTown.Life) IdleTown.Life.tick(simApi, r, dtMin);
 
@@ -16973,24 +20660,13 @@
                 r.activityTimer = Math.min(r.activityTimer, 0.5);
               }
             }
-            if (place.type === 'supply_camp' && r.pendingActionOpts && r.pendingActionOpts.purchaseType === 'supply_camp') {
-              r.needs.hunger = clamp(r.needs.hunger + 0.44 * dtMin, 0, 100);
-              r.needs.mood = clamp(r.needs.mood + 0.06 * dtMin, 0, 100);
-            }
-            if (place.type === 'cafe') {
-              r.needs.energy = clamp(r.needs.energy + 0.28 * dtMin, 0, 100);
-              r.needs.hunger = clamp(r.needs.hunger + 0.25 * dtMin, 0, 100);
-              r.needs.mood = clamp(r.needs.mood + 0.16 * dtMin, 0, 100);
-            } else if (place.type === 'bakery') {
-              r.needs.hunger = clamp(r.needs.hunger + 0.65 * dtMin, 0, 100);
-              r.needs.mood = clamp(r.needs.mood + 0.14 * dtMin, 0, 100);
-            } else if (place.type === 'diner') {
-              r.needs.hunger = clamp(r.needs.hunger + 0.62 * dtMin, 0, 100);
-              r.needs.energy = clamp(r.needs.energy + 0.16 * dtMin, 0, 100);
-              r.needs.mood = clamp(r.needs.mood + 0.18 * dtMin, 0, 100);
-            } else if (place.type === 'library' || place.type === 'college') {
-              r.needs.energy = clamp(r.needs.energy + 0.14 * dtMin, 0, 100);
-              r.needs.mood = clamp(r.needs.mood + (hasQuirk(r, 'bookworm') || hasQuirk(r, 'ambitious') ? 0.24 : 0.14) * dtMin, 0, 100);
+            const cooking = (place.type === 'home' || place.type === 'apartments' || place.type === 'shelter') &&
+              r.currentActivity === 'Cooking a meal at home';
+            const eating = cooking || (place.type === 'supply_camp' && r.pendingActionOpts?.purchaseType === 'supply_camp');
+            const interestedReader = (place.type === 'library' || place.type === 'college') &&
+              (hasQuirk(r, 'bookworm') || hasQuirk(r, 'ambitious'));
+            IdleTown.ActivityEffects.advanceVenue(r.needs, dtMin, place.type, eating, interestedReader, wet);
+            if (place.type === 'library' || place.type === 'college') {
               if (place.type === 'college' || (r.pendingActionOpts && r.pendingActionOpts.isStudyShift)) {
                 r.studyProgress = (r.studyProgress || 0) + 0.36 * dtMin;
                 if (r.studyProgress >= 100) {
@@ -17012,34 +20688,16 @@
                 }
               }
             } else if (place.type === 'school') {
-              r.needs.mood = clamp(r.needs.mood + 0.12 * dtMin, 0, 100);
               if (r.role === 'Adult Learner' || r.role === 'College Student') {
                 r.studyProgress = (r.studyProgress || 0) + 0.34 * dtMin;
               }
-            } else if (place.type === 'office' || place.type === 'bank') {
-              r.needs.mood = clamp(r.needs.mood + 0.08 * dtMin, 0, 100);
-            } else if (place.type === 'cinema') {
-              r.needs.mood = clamp(r.needs.mood + 0.28 * dtMin, 0, 100);
-              r.needs.energy = clamp(r.needs.energy + 0.10 * dtMin, 0, 100);
-            } else if (place.type === 'workshop') {
-              r.needs.mood = clamp(r.needs.mood + 0.08 * dtMin, 0, 100);
-            } else if (place.type === 'home' || place.type === 'apartments') {
-              if (r.currentActivity === 'Cooking a meal at home') {
-                r.needs.hunger = clamp(r.needs.hunger + 0.55 * dtMin, 0, 100);
-                if (state.households[place.id]) {
-                  state.households[place.id].groceries = clamp(state.households[place.id].groceries - 0.4 * dtMin, 0, 100);
-                }
-              } else {
-                r.needs.energy = clamp(r.needs.energy + 0.18 * dtMin, 0, 100);
+            } else if (cooking) {
+              if (state.households[place.id]) {
+                state.households[place.id].groceries = clamp(state.households[place.id].groceries - 0.4 * dtMin, 0, 100);
               }
             } else if (place.type === 'grocery') {
               const homeObj = state.households[r.homeId];
               if (homeObj) homeObj.groceries = clamp(homeObj.groceries + 1.4 * dtMin, 0, 100);
-            } else if (place.type === 'clinic') {
-              r.needs.health = clamp(r.needs.health + 0.72 * dtMin, 0, 100);
-              r.needs.energy = clamp(r.needs.energy + 0.18 * dtMin, 0, 100);
-            } else if (place.type === 'park' || place.type === 'garden') {
-              r.needs.mood = clamp(r.needs.mood + (wet ? -0.04 : 0.24) * dtMin, 0, 100);
             }
 
             // Storm-damage volunteer repair progress
@@ -17099,17 +20757,11 @@
           }
         }
 
-        // Mood converges gently toward weighted wellness (step-size invariant across speeds)
-        const targetMood =
-          0.32 * r.needs.energy +
-          0.26 * r.needs.hunger +
-          0.22 * r.needs.social +
-          0.20 * r.needs.health +
-          (r.traits.optimism - 0.5) * 14 +
-          (weather.state.condition === 'clear' ? 5 : wet ? -5 : 0) -
-          (we.powerOut && !hasQuirk(r, 'stoic') ? 6 : 0);
-        r.needs.mood = clamp(r.needs.mood + (targetMood - r.needs.mood) * (1 - Math.exp(-0.03 * dtMin)), 0, 100);
-        r.emotion = getEmotionLabel(r, we);
+        // Activity effects and Life events have already updated the needs.
+        needs.settleMood(r.needs, dtMin, r.traits.optimism,
+          weather.state.condition === 'clear' ? 5 : wet ? -5 : 0,
+          we.powerOut && !hasQuirk(r, 'stoic') ? 6 : 0);
+        r.emotion = needs.emotion(r.needs, r.traits.curiosity, r.indoors, we.powerOut, we.severeStorm);
 
         // State movement & timers
         if (r.state === 'riding_bus') {
@@ -17137,7 +20789,7 @@
         if (r.state === 'walking' || r.state === 'driving') {
           const driving = r.state === 'driving';
           if (!driving && umbrellas && r.holding !== 'umbrella') r.holding = 'umbrella';
-          let moveRemain = (driving ? Cars.SPEED : walkSpeed(r)) * dtMin;
+          let moveRemain = (driving ? Cars.SPEED * roadMult : walkSpeed(r)) * dtMin;
 
           while (moveRemain > 0 && r.path.length > 0) {
             const nextTile = r.path[0];
@@ -17155,7 +20807,7 @@
             } else {
               r.dir = dy >= 0 ? 'down' : 'up';
             }
-            r.walkPhase = (r.walkPhase + moveRemain * 2.2) % 4;
+            r.walkPhase = (r.walkPhase + Math.min(dist, moveRemain) * 2.2) % 4;
             if (dist <= moveRemain) {
               r.x = nextTile.x;
               r.y = nextTile.y;
@@ -17254,11 +20906,15 @@
             if (assembled || r.pendingActionOpts?.isWorkShift || r.pendingActionOpts?.isBuildShift) {
               const wages = (Data.ECONOMY_CONFIG && Data.ECONOMY_CONFIG.wagesByRole) || {};
               const baseWage = assembled ? 22 : (wages[r.role] || 28);
-              const earned = Math.round(baseWage * (state.economy.paydayBonus || 1));
+              const grossEarned = Math.round(baseWage * (state.economy.paydayBonus || 1));
+              const taxRes = state.treasury
+                ? IdleTown.Treasury.collectWageTax(simApi, r, grossEarned)
+                : { tax: 0, netWage: grossEarned };
+              const earned = taxRes.netWage;
               r.cash = Math.round((r.cash + earned) * 100) / 100;
               r.earnedToday = Math.round((r.earnedToday + earned) * 100) / 100;
-              state.economy.totalWagesPaid += earned;
-              if (IdleTown.Settlement && state.settlement && state.settlement.enabled) {
+              state.economy.totalWagesPaid += grossEarned;
+              if (!state.treasury && IdleTown.Settlement && state.settlement && state.settlement.enabled) {
                 IdleTown.Settlement.addTownFund(simApi, 4);
               }
               if (!assembled && r.workType === 'factory' && state.economy.shops.supply_camp) {
@@ -17469,6 +21125,9 @@
         })(),
         settlement: isSettlement ? JSON.parse(JSON.stringify(state.settlement)) : null,
         civic: state.civic ? JSON.parse(JSON.stringify(state.civic)) : null,
+        ...(state.treasury ? { treasury: JSON.parse(JSON.stringify(state.treasury)) } : {}),
+        ...(state.housingMarket ? { housingMarket: JSON.parse(JSON.stringify(state.housingMarket)) } : {}),
+        ...(state.governance ? { governance: JSON.parse(JSON.stringify(state.governance)) } : {}),
         nextEventId: state.nextEventId,
         nextRecordSeq: state.nextRecordSeq,
         simTick: state.simTick,
@@ -17484,7 +21143,9 @@
           if (isSettlement) {
             const largePop = residents.length > 48;
             const maxTurns = largePop ? 3 : 12;
-            const maxLog = largePop ? 5 : 12;
+            // Detailed activity is recorded in IndexedDB separately. Keep a
+            // bounded recent preview in medium and large town snapshots.
+            const maxLog = residents.length >= 20 ? 5 : 12;
             const maxMem = largePop ? 10 : 16;
             if (clonedLife) {
               if (Array.isArray(clonedLife.turns) && clonedLife.turns.length > maxTurns) {
@@ -17765,6 +21426,12 @@
       if (campStock) { campStock.maxStock = Math.max(campStock.maxStock, residents.length * 2); campStock.stock = campStock.maxStock; }
     }
 
+    if (state.treasury && !savedSnapshot) {
+      // Opening assets are setup, not expenditures incurred by the town.
+      state.treasury = IdleTown.Treasury.createState(null, settlement.townFund);
+    }
+    if (state.housingMarket) IdleTown.HousingMarket.syncProperties(simApi);
+
     // Initialize starting morning behavior if fresh town
     if (!savedSnapshot) {
       if (IdleTown.Life) IdleTown.Life.initTown(simApi);
@@ -17793,11 +21460,14 @@
     const lastNames = rng.shuffle(Data.LAST_NAMES);
     const homes = (buildingsByType.home || []).concat(residential || []);
     const camp = (buildingsByType.supply_camp || [])[0] || homes[0];
+    const foundingHall = (buildingsByType.town_hall || [])[0];
+    const mayorTemplate = Data.RESIDENT_ROLES?.find(t => t.role === 'Mayor');
     const list = [];
 
     const count = Number.isInteger(requestedCount) && requestedCount >= 5 && requestedCount <= 75 ? requestedCount : 5;
     for (let i = 0; i < count; i++) {
-      const tmpl = i < 5 ? templates[i] : templates[(i % 12 === 0 && i <= 48) ? 0 : 2 + (i % 3)];
+      const isFoundingMayor = i === 2 && !!foundingHall && !!mayorTemplate;
+      const tmpl = isFoundingMayor ? mayorTemplate : i < 5 ? templates[i] : templates[(i % 12 === 0 && i <= 48) ? 0 : 2 + (i % 3)];
       const firstName = firstNames[i % firstNames.length];
       const lastName = lastNames[(i + Math.floor(i / firstNames.length)) % lastNames.length];
       const home = homes[i % homes.length];
@@ -17825,7 +21495,7 @@
         role: tmpl.role,
         ageGroup: tmpl.ageGroup,
         workType: tmpl.workType,
-        workBuildingId: camp ? camp.id : null,
+        workBuildingId: isFoundingMayor ? foundingHall.id : camp ? camp.id : null,
         shiftStart: tmpl.shiftStart,
         shiftEnd: tmpl.shiftEnd,
         homeId: home.id,
@@ -25403,6 +29073,14 @@
       rug: '#7b5260', rugTrim: '#e5cba0',
       wallStyle: 'brick_dado', windowStyle: 'cottage'
     },
+    shelter: {
+      wallTop: '#efe5d2', wallBot: '#e2d4bc', wainscot: '#4e7569', wainscotHi: '#749e90',
+      trim: '#5b4636', accent: '#c97e48', accentHi: '#f0be74',
+      wood: '#9a6b42', woodHi: '#cba06e', woodDark: '#5a3a22',
+      upholstery: '#4e7569', upholsteryHi: '#749e90',
+      rug: '#52786a', rugTrim: '#edd6a6',
+      wallStyle: 'wainscot', windowStyle: 'cottage'
+    },
     college: {
       wallTop: '#ebe4d4', wallBot: '#ded4bf', wainscot: '#4b6b58', wainscotHi: '#749983',
       trim: '#365243', accent: '#6ca48f', accentHi: '#d9b562',
@@ -25684,10 +29362,11 @@
       // Cozy decorative area rug anchored cleanly in appropriate interiors
       if (theme.rug && buildingType !== 'cinema' && buildingType !== 'grocery' && buildingType !== 'clinic') {
         const floorH = cssH - floorY;
-        const rw = Math.round(cssW * (buildingType === 'home' || buildingType === 'apartments' ? 0.34 : 0.42));
-        const rh = Math.round(floorH * 0.42);
+        const hasRoomZones = Array.isArray(layout.rooms) && layout.rooms.length > 0;
+        const rw = Math.round(cssW * (hasRoomZones ? 0.44 : (buildingType === 'home' || buildingType === 'apartments' ? 0.34 : 0.42)));
+        const rh = Math.round(floorH * (hasRoomZones ? 0.34 : 0.42));
         const rx = Math.round((cssW - rw) * 0.5);
-        const ry = Math.round(floorY + floorH * 0.36);
+        const ry = Math.round(floorY + floorH * (hasRoomZones ? 0.48 : 0.36));
         outlinedBox(ctx, rx, ry, rw, rh, theme.rug, P.inkSoft);
         pxRect(ctx, rx + 3, ry + 3, rw - 6, rh - 6, theme.rugTrim);
         pxRect(ctx, rx + 5, ry + 5, rw - 10, rh - 10, theme.rug);
@@ -25696,6 +29375,53 @@
           pxRect(ctx, rx - 2, fy, 2, 1, theme.rugTrim);
           pxRect(ctx, rx + rw, fy, 2, 1, theme.rugTrim);
         }
+      }
+
+      // Interior room partitions & common-area layout for homes, apartments & shelter (baked once into static backdrop)
+      if (Array.isArray(layout.rooms) && layout.rooms.length > 0) {
+        const floorH = cssH - floorY;
+        const partH = Math.round(floorH * 0.40);
+        const leftWallX = Math.round(cssW * 0.34);
+        const rightWallX = Math.round(cssW * 0.66);
+        const splitY = floorY + partH;
+
+        // Subtle kitchen tile mat in upper center between the two sleeping rooms
+        const kX = leftWallX + 4;
+        const kW = Math.max(20, rightWallX - leftWallX - 8);
+        const kH = Math.max(14, partH - 4);
+        pxRect(ctx, kX, floorY + 2, kW, kH, 'rgba(235, 224, 204, 0.36)');
+
+        // Vertical timber partition walls framing left & right private rooms
+        outlinedBox(ctx, leftWallX - 2, floorY, 5, partH, theme.trim, P.ink);
+        pxRect(ctx, leftWallX - 1, floorY, 2, partH, theme.wainscotHi || theme.woodHi);
+        outlinedBox(ctx, rightWallX - 3, floorY, 5, partH, theme.trim, P.ink);
+        pxRect(ctx, rightWallX - 2, floorY, 2, partH, theme.wainscotHi || theme.woodHi);
+
+        // Horizontal partition walls with open doorways leading into the Common Area
+        const doorGap = Math.max(18, Math.round(cssW * 0.08));
+        // Left room bottom wall (doorway on right half)
+        const leftSolidW = Math.max(12, leftWallX - doorGap - 6);
+        outlinedBox(ctx, 2, splitY - 2, leftSolidW, 5, theme.trim, P.ink);
+        pxRect(ctx, 3, splitY - 1, Math.max(1, leftSolidW - 2), 2, theme.wainscotHi || theme.woodHi);
+        // Right room bottom wall (doorway on left half)
+        const rightStartX = rightWallX + doorGap + 4;
+        const rightSolidW = Math.max(12, cssW - rightStartX - 2);
+        outlinedBox(ctx, rightStartX, splitY - 2, rightSolidW, 5, theme.trim, P.ink);
+        pxRect(ctx, rightStartX + 1, splitY - 1, Math.max(1, rightSolidW - 2), 2, theme.wainscotHi || theme.woodHi);
+
+        // Subtle room-zone micro labels
+        ctx.save();
+        ctx.font = '700 8px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = 'rgba(40, 29, 25, 0.52)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const rLeft = layout.rooms[0];
+        const rRight = layout.rooms[1];
+        const rCommon = layout.rooms[2];
+        if (rLeft && rLeft.label) ctx.fillText(rLeft.label, Math.round(leftWallX * 0.5), floorY + 3);
+        if (rRight && rRight.label) ctx.fillText(rRight.label, Math.round((rightWallX + cssW) * 0.5), floorY + 3);
+        if (rCommon && rCommon.label) ctx.fillText(rCommon.label, Math.round(cssW * 0.5), splitY + 5);
+        ctx.restore();
       }
 
       // Cozy threshold & woven doormat at bottom entrance
@@ -25935,6 +29661,14 @@
         pxRect(ctx, cx - 16, topY + 9, 32, Math.max(4, Math.min(8, boxH - 11)), '#639954');
         pxRect(ctx, cx - 8, topY + 6, 6, 4, '#f7e596');
         pxRect(ctx, cx + 4, topY + 5, 8, 5, '#467a44');
+      } else if (buildingType === 'shelter') {
+        // Warm welcome hearth plaque & community notice ribbon
+        outlinedBox(ctx, cx - 22, topY + 1, 44, Math.min(18, boxH - 1), '#3e5e54', P.ink);
+        pxRect(ctx, cx - 20, topY + 3, 40, Math.min(14, boxH - 5), '#f6ebd4');
+        pxRect(ctx, cx - 14, topY + 6, 10, 6, '#c97e48');
+        pxRect(ctx, cx - 12, topY + 8, 6, 4, '#f5c469');
+        pxRect(ctx, cx + 2, topY + 6, 14, 2, '#4e7569');
+        pxRect(ctx, cx + 2, topY + 10, 12, 2, '#785a3a');
       } else if (buildingType === 'school') {
         // Compact schoolhouse crest & wall clock tucked cleanly above chalkboard
         outlinedBox(ctx, cx - 28, 4, 56, 11, P.woodDark, P.ink);
@@ -28687,7 +32421,21 @@
                 atlas.drawAnglerRig(ctx, drawRx, drawRy, fishingPier, timeSec, i * 97 + fishingPier.x * 13 + fishingPier.y);
               }
             } else {
-              atlas.drawResident(ctx, r, rx, ry, timeSec, seatedOutdoors ? outdoorSitEnv : outdoorEnv);
+              if (r.state === 'walking') {
+                // Keep pixel art shapes integer-aligned locally, but move their
+                // origin in screen pixels rather than whole world-art pixels.
+                const screen = worldToScreen(rx, ry);
+                const z = camera.zoom;
+                const dx = (Math.round(screen.x * dpr) / dpr - screen.x) / z;
+                const dy = (Math.round(screen.y * dpr) / dpr - screen.y) / z;
+                const ax = Math.round(rx), ay = Math.round(ry);
+                ctx.save();
+                ctx.translate(rx - ax + dx, ry - ay + dy);
+                atlas.drawResident(ctx, r, ax, ay, timeSec, outdoorEnv);
+                ctx.restore();
+              } else {
+                atlas.drawResident(ctx, r, rx, ry, timeSec, seatedOutdoors ? outdoorSitEnv : outdoorEnv);
+              }
             }
             const pipX = Math.round(drawRx + 5);
             const pipY = Math.round(drawRy - 15);
@@ -28926,6 +32674,7 @@
 
       drawSettlementBadges(sim, uiState);
       const districtBoxes = drawDistrictLabels(sim, uiState);
+      drawTownHallMarker(sim, uiState);
       drawBuildingLabels(sim, uiState, districtBoxes);
       if (uiState.showAllLabels && camera.zoom >= 0.75) {
         ctx.font = '600 11px system-ui, sans-serif';
@@ -29037,6 +32786,26 @@
         boxes.push({ x: bx, y: by, w: tw, h: 18 });
       }
       return boxes;
+    }
+
+    function drawTownHallMarker(sim, uiState) {
+      const hall = sim.buildingsByType.town_hall?.[0];
+      if (!hall || hall.construction?.active || uiState.showAllLabels || hall.id === (uiState.hoveredBuildingId || uiState.peekBuildingId)) return;
+      const p = worldToScreen((hall.x + hall.w / 2) * TILE, hall.y * TILE - 8);
+      if (p.x < 34 || p.x > cssW - 34 || p.y < 65 || p.y > cssH - 40) return;
+      ctx.save();
+      ctx.fillStyle = '#27231f';
+      ctx.strokeStyle = '#f4c97a';
+      ctx.lineWidth = 1;
+      roundRect(ctx, p.x - 34, p.y - 10, 68, 20, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '700 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffe7b0';
+      ctx.fillText('Town Hall', p.x, p.y);
+      ctx.restore();
     }
 
     function drawBuildingLabels(sim, uiState, reservedBoxes) {
@@ -29381,7 +33150,7 @@
       for (let i = 0; i < town.buildings.length; i++) {
         const b = town.buildings[i];
         const underConst = !!(b.construction && b.construction.active);
-        mctx.fillStyle = underConst ? '#f2c14e' : (b.type === 'park' ? '#4d9150' : b.type === 'garden' ? '#70b35e' : '#f7f1e1');
+        mctx.fillStyle = underConst || b.type === 'town_hall' ? '#f2c14e' : (b.type === 'park' ? '#4d9150' : b.type === 'garden' ? '#70b35e' : '#f7f1e1');
         mctx.fillRect(b.x * sx, b.y * sy, Math.max(2, b.w * sx), Math.max(2, b.h * sy));
       }
 
@@ -29629,6 +33398,93 @@
   IdleTown.Audio = {
     createAudioController
   };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+;
+
+// src/townHallReport.js
+(function (global) {
+  'use strict';
+  const IdleTown = global.IdleTown = global.IdleTown || {};
+  const number = value => Number.isFinite(value) ? Math.max(0, value) : 0;
+
+  // A read-only snapshot. Call when the Hall inspector is visible, never from
+  // the simulation loop. No private bank balances or speculative crime counts.
+  function summarize({ residents = [], economy = {}, civic = {}, settlement = {}, hallId, governance, treasury, housingMarket, town } = {}) {
+    let income = 0, spending = 0, workers = 0, builders = 0, learners = 0;
+    const jobs = new Map();
+    for (const r of residents) {
+      if (r.workBuildingId || r.role === 'Commuter') workers++;
+      const role = r.role || 'No assigned role';
+      jobs.set(role, (jobs.get(role) || 0) + 1);
+      if (r.role === 'Builder') builders++;
+      if (r.role === 'Adult Learner' || r.role === 'College Student') learners++;
+      income += number(r.earnedToday);
+      spending += number(r.spentToday);
+    }
+    const mayor = (governance?.mayorId
+      ? residents.find(r => r.id === governance.mayorId && r.role === 'Mayor')
+      : residents.find(r => r.role === 'Mayor' && r.workBuildingId === hallId)) || null;
+    const activeCase = civic.active && (civic.active.kind === 'theft' || civic.active.kind === 'litter')
+      ? civic.active.kind : null;
+    const out = {
+      residents: residents.length,
+      workers,
+      roleCounts: Array.from(jobs).sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+      earningsToday: Math.round(income),
+      spendingToday: Math.round(spending),
+      shopRevenue: Math.round(number(economy.totalSales)),
+      reliefFund: Math.round(number(economy.townReliefFund)),
+      constructionFund: Math.round(number(settlement.townFund)),
+      completedCases: Math.floor(number(civic.completed)),
+      activeCase,
+      mayorName: mayor ? mayor.name : null
+    };
+
+    // Shared additive sections (only populated when supplied, aggregate-only).
+    if (treasury && IdleTown.Treasury && IdleTown.Treasury.getReport) {
+      out.budget = IdleTown.Treasury.getReport(Object.assign({}, treasury, {balance: settlement.townFund ?? treasury.balance}));
+    }
+    if (housingMarket && town && IdleTown.HousingMarket && IdleTown.HousingMarket.getReport) {
+      out.housing = IdleTown.HousingMarket.getReport({
+        residents,
+        town,
+        state: { housingMarket, treasury }
+      });
+    }
+    if (town && Array.isArray(town.buildings)) {
+      let openVacancies = 0;
+      const STAFF = IdleTown.Settlement && IdleTown.Settlement.STAFF_ROLE_BY_TYPE;
+      if (STAFF) {
+        const assignedByBldg = {};
+        for (const r of residents) {
+          if (r.workBuildingId && r.role !== 'Adult Learner' && r.role !== 'College Student') {
+            assignedByBldg[r.workBuildingId] = (assignedByBldg[r.workBuildingId] || 0) + 1;
+          }
+        }
+        for (const b of town.buildings) {
+          if (b && !(b.construction && b.construction.active) && STAFF[b.type] && !assignedByBldg[b.id]) {
+            openVacancies++;
+          }
+        }
+      }
+      out.jobs = {
+        assigned: workers,
+        builders,
+        learners,
+        openVacancies
+      };
+    }
+    if (civic && civic.outcomes) {
+      out.civicOutcomes = {
+        resolved: Math.floor(number(civic.outcomes.resolved)),
+        unresolved: Math.floor(number(civic.outcomes.unresolved)),
+        restitution: Math.floor(number(civic.outcomes.restitution)),
+        diverted: Math.floor(number(civic.outcomes.diverted))
+      };
+    }
+    return out;
+  }
+  IdleTown.TownHallReport = { summarize };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 ;
 
@@ -30426,7 +34282,11 @@
       html += '<div class="res-sub">' + escapeHtml(roleLine) + ' · ' + escapeHtml(locLabel) + '</div>';
       if (home) {
         const distNote = homeDist ? ' · ' + homeDist : '';
-        html += '<div class="res-sub">Home: ' + escapeHtml(home.name + distNote) + '</div>';
+        const hStat = IdleTown.HousingMarket && IdleTown.HousingMarket.getResidentHousingStatus
+          ? IdleTown.HousingMarket.getResidentHousingStatus(sim, r)
+          : null;
+        const tenureNote = hStat ? (' · ' + hStat.label) : '';
+        html += '<div class="res-sub">Home: ' + escapeHtml(home.name + distNote + tenureNote) + '</div>';
       }
       if (parkedAt) {
         html += '<div><button class="inline-link-btn" data-open-bldg="' + parkedAt.id + '">Car parked at ' + escapeHtml(parkedAt.name) + ' ›</button></div>';
@@ -30816,6 +34676,117 @@
       });
     }
 
+    function renderTownHallReport(sim, b) {
+      const t = IdleTown.TownHallReport.summarize({
+        residents: sim.residents, economy: sim.state.economy,
+        civic: sim.state.civic || {}, settlement: sim.state.settlement || {},
+        hallId: b.id, governance: sim.state.governance ? {mayorId:sim.state.governance.assignedMayorId} : null,
+        treasury: sim.state.treasury || null,
+        housingMarket: sim.state.housingMarket || null,
+        town: sim.town || null
+      });
+      const row = (label, value) => '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(String(value)) + '</dd></div>';
+      const g = sim.state.governance?.rules;
+      const dayText = function(day) {
+        const date = IdleTown.Calendar.dateForDay(day);
+        return date.name + ' ' + date.dayOfSeason + ', Year ' + date.year;
+      };
+      let electionHtml = '';
+      if (g) {
+        const e = g.election, last = g.lastElection, office = g.office;
+        if (office.termEndDay) {
+          electionHtml += '<p>Current term ends ' + escapeHtml(dayText(office.termEndDay)) + ' on election day.</p>';
+          const flavor = IdleTown.Governance.getCampaignFlavor(office.flavorId);
+          if (flavor) electionHtml += '<p>Platform: ' + escapeHtml(flavor.label) + '</p>';
+        } else if(t.mayorName) electionHtml += '<p>Acting mayor until the first election.</p>';
+        if (e) {
+          const state = {nomination:'Nominations',campaign:'Campaign season',voting:'Election Day · Polls open'}[e.phase];
+          const hallVotes = Object.values(e.ballots).filter(x => x.source === "observed").length;
+          electionHtml += '<h4>' + escapeHtml(state || 'Election') + '</h4>'
+            + '<p>Voting: ' + escapeHtml(dayText(e.votingDay)) + ', 8 a.m.–6 p.m.</p>'
+            + '<ul>' + e.candidates.map(c => {
+              const f = IdleTown.Governance.getCampaignFlavor(c.flavorId);
+              return '<li>' + escapeHtml(c.name + (f ? ' · ' + f.label : '')) + '</li>';
+            }).join('') + '</ul>'
+            + '<p>' + (e.phase === 'voting' ? hallVotes + ' voted at the Hall so far.' : 'Watch for campaign gatherings at Town Hall.') + '</p>';
+        }
+        if (last) {
+          electionHtml += '<h4>Last election · ' + escapeHtml(dayText(last.concludedDay)) + '</h4><dl>'
+            + row('Ballots cast', last.totalBallots)
+            + row('At the Hall', last.observedBallots) + row('Absentee', last.absenteeBallots)
+            + Object.entries(last.tally || {}).sort((a,b) => b[1]-a[1]).map(x => row(sim.residentById[x[0]]?.name || (x[0]===last.winnerId?last.winnerName:'Former resident'), x[1] + ' votes')).join('') + '</dl>';
+          if (!last.totalBallots) electionHtml += '<p>No ballots cast. The town will schedule another election.</p>';
+        }
+      }
+
+      let budgetHtml = '';
+      if (t.budget) {
+        const bd = t.budget;
+        const roadNote = bd.damagedRoads > 0 || bd.repairingRoads > 0
+          ? (bd.roadQualityPct + '% (' + bd.damagedRoads + ' worn' + (bd.repairingRoads ? ', ' + bd.repairingRoads + ' repairing' : '') + ')')
+          : (bd.roadQualityPct + '% (smooth)');
+        budgetHtml += '<h4>Civic budget &amp; public works</h4><dl>'
+          + row('Town treasury', '$' + bd.balance)
+          + row('Local tax rates', bd.wageTaxRatePct + '% wage · ' + bd.salesTaxRatePct + '% market')
+          + row('Tax revenue today', '$' + bd.dailyTaxIncome)
+          + row('Service & build spend today', '$' + bd.dailyServiceSpend)
+          + row('Road condition', roadNote)
+          + row('Road repairs completed', bd.roadRepairsCompleted)
+          + '</dl>';
+        if (bd.recentLedger && bd.recentLedger.length > 0) {
+          budgetHtml += '<div class="list-meta" style="margin-top:4px">Recent Town Ledger</div><ul>'
+            + bd.recentLedger.map(function (entry) {
+              const sign = entry.type === 'income' ? '+' : '−';
+              return '<li>Day ' + entry.day + ' · ' + sign + '$' + entry.amount + ' · ' + escapeHtml(entry.label) + '</li>';
+            }).join('') + '</ul>';
+        }
+      }
+
+      let housingHtml = '';
+      if (t.housing) {
+        const hs = t.housing;
+        housingHtml += '<h4>Housing &amp; neighborhoods</h4><dl>'
+          + row('Homes & beds', hs.occupiedBeds + '/' + hs.totalBeds + ' occupied (' + hs.freeBeds + ' open)')
+          + row('Ownership & rentals', hs.ownedHomes + ' owned · ' + hs.rentalUnits + ' rentals')
+          + row('Roommate households', hs.roommateHouseholds)
+          + row('For-sale listings', hs.forSaleListings)
+          + row('Community shelter', hs.shelterCapacity > 0 ? (hs.shelterResidents + '/' + hs.shelterCapacity + ' guests') : 'Not built yet')
+          + row('Home sales & custom builds', hs.totalSales + ' sales · ' + hs.totalCustomBuilds + ' builds')
+          + '</dl>';
+        if (hs.neighborhoods && hs.neighborhoods.length > 0) {
+          housingHtml += '<div class="list-meta" style="margin-top:4px">Named Neighborhoods (' + hs.neighborhoods.length + ')</div><ul>'
+            + hs.neighborhoods.slice(0, 6).map(function (n) {
+              const valStr = n.avgHomeValue > 0 ? (' · avg $' + n.avgHomeValue) : '';
+              const roadStr = n.wornRoads > 0 ? (' · ' + n.wornRoads + ' road patch needed') : '';
+              return '<li><strong>' + escapeHtml(n.name) + '</strong>: ' + n.residents + ' adults, ' + n.homes + ' homes' + valStr + roadStr + '</li>';
+            }).join('') + '</ul>';
+        }
+      }
+
+      const jobsExtra = t.jobs
+        ? row('Builders / Learners / Vacancies', t.jobs.builders + ' builders · ' + t.jobs.learners + ' learners · ' + t.jobs.openVacancies + ' open')
+        : '';
+      const outcomesExtra = t.civicOutcomes
+        ? row('Case outcomes', t.civicOutcomes.resolved + ' support · ' + t.civicOutcomes.restitution + ' restitution · ' + t.civicOutcomes.diverted + ' shelter · ' + t.civicOutcomes.unresolved + ' closed')
+        : '';
+
+      return '<section class="town-hall-report" aria-label="Town report">'
+        + '<h3>Town report</h3><p>Mayor: <strong>' + escapeHtml(t.mayorName || 'Vacant') + '</strong></p>'
+        + electionHtml + '<h4>People &amp; economy</h4><dl>'
+        + row('Residents', t.residents) + row('Work or study assignments', t.workers)
+        + jobsExtra
+        + row('Earned today', '$' + t.earningsToday) + row('Spent today', '$' + t.spendingToday)
+        + row('Shop sales to date', '$' + t.shopRevenue) + row('Relief fund', '$' + t.reliefFund)
+        + row('Construction fund', '$' + t.constructionFund) + '</dl>'
+        + '<h4>Jobs and roles</h4><dl>' + t.roleCounts.map(([role, count]) => row(role, count)).join('') + '</dl>'
+        + budgetHtml
+        + housingHtml
+        + '<h4>Community safety</h4><dl>'
+        + row('Active reports', t.activeCase === 'litter' ? '1 · Littering' : t.activeCase === 'theft' ? '1 · Property theft' : 'None')
+        + row('Closed cases to date', t.completedCases)
+        + outcomesExtra + '</dl></section>';
+    }
+
     function renderBuildingInspector(sim, b) {
       const underConst = !!(b.construction && b.construction.active);
       const isSettlement = !!(sim.state.settlement && sim.state.settlement.enabled && IdleTown.Settlement);
@@ -30889,6 +34860,10 @@
       }
       html += '<div class="why-card" style="margin-top:8px">' + escapeHtml(b.roleDescription) + '</div>';
 
+      if (!underConst && b.type === 'town_hall' && IdleTown.TownHallReport) {
+        html += renderTownHallReport(sim, b);
+      }
+
       if (!underConst && b.type === 'garden' && IdleTown.Garden) {
         const gd = IdleTown.Garden.ensureGarden(sim, b);
         if (gd && Array.isArray(gd.plots)) {
@@ -30918,14 +34893,31 @@
       }
 
       if (!underConst && b.category === 'residential' && sim.state.households[b.id]) {
+        const prop = sim.state.housingMarket ? IdleTown.HousingMarket.getProperty(sim, b.id) : null;
+        if (prop) {
+          html += '<div class="econ-row" style="margin-top:6px">';
+          if (b.type === 'shelter') {
+            html += '<span class="econ-chip">🏠 Free Community Shelter ($0/day)</span>';
+          } else if (prop.tenure === 'for_sale') {
+            html += '<span class="econ-chip warn">🏷 For Sale · $' + (prop.askingPrice || prop.marketValue) + '</span>';
+          } else if (prop.tenure === 'owned' && prop.ownerName) {
+            html += '<span class="econ-chip">🏡 Owned by ' + escapeHtml(prop.ownerName) + '</span>';
+            html += '<span class="econ-chip">Value $' + prop.marketValue + '</span>';
+          } else {
+            html += '<span class="econ-chip">🔑 Community Rental · $' + prop.dailyRent + '/day</span>';
+            html += '<span class="econ-chip">Value $' + prop.marketValue + '</span>';
+          }
+          html += '</div>';
+        }
         html += '<div class="list-item"><span class="list-meta">Household Pantry:</span> ' + Math.round(sim.state.households[b.id].groceries) + '% stocked</div>';
         const householders = sim.residents.filter(function (r) { return r.homeId === b.id; });
         if (householders.length > 0) {
-          html += '<div class="list-meta" style="margin-top:8px">Residents Living Here (' + householders.length + ')</div>';
+          html += '<div class="list-meta" style="margin-top:8px">' + (b.type === 'shelter' ? 'Guests Staying Here' : 'Residents Living Here') + ' (' + householders.length + ')</div>';
           for (let i = 0; i < householders.length; i++) {
             const hr = householders[i];
+            const hrStat = IdleTown.HousingMarket ? IdleTown.HousingMarket.getResidentHousingStatus(sim, hr) : null;
             html += '<button class="clickable-row" data-jump-res="' + hr.id + '">';
-            html += '<div><div class="row-main">' + escapeHtml(hr.name) + '</div><div class="row-sub">' + escapeHtml(hr.role) + ' · $' + Math.round(hr.cash || 0) + '</div></div>';
+            html += '<div><div class="row-main">' + escapeHtml(hr.name) + '</div><div class="row-sub">' + escapeHtml(hr.role) + (hrStat ? (' · ' + escapeHtml(hrStat.label)) : '') + ' · $' + Math.round(hr.cash || 0) + '</div></div>';
             html += '<span class="list-meta">Follow ›</span></button>';
           }
         }
@@ -32484,6 +36476,7 @@
             return { id: site.id, name: site.name, x: site.x, y: site.y, action: site.action };
           }),
           economy: sim.state.economy,
+          governance: sim.state.governance ? JSON.parse(JSON.stringify(sim.state.governance.rules)) : null,
           meetups: sim.state.lifeState ? {
             active: (sim.state.lifeState.meetups || []).filter(function (m) {
               return m.status === 'scheduled' || m.status === 'active';

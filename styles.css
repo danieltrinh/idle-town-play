@@ -1837,4 +1837,14 @@ html, body {
 .resident-data-dialog p { overflow-wrap: anywhere; line-height: 1.45; }
 .resident-data-dialog button { min-height: 44px; padding: .5rem .8rem; }
 
+.town-hall-report { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid #6b5941; background: #28251f; color: #f8eddb; }
+.town-hall-report h3, .town-hall-report h4 { margin: 0; color: #ffe2aa; }
+.town-hall-report h3 { font-size: 1rem; }
+.town-hall-report h4 { font-size: .86rem; margin-top: 12px; }
+.town-hall-report p { margin: 6px 0; overflow-wrap: anywhere; }
+.town-hall-report dl { margin: 4px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 8px; }
+.town-hall-report dl div { min-width: 0; }
+.town-hall-report dt { color: #dcceb5; font-size: .79rem; }
+.town-hall-report dd { margin: 2px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
 .release-link { text-decoration: none; display: inline-flex; align-items: center; }
